@@ -134,6 +134,7 @@ tr.wk td{background:var(--card2);font-weight:600;font-size:.8125rem;color:var(--
 main{padding-top:2.5rem}header{padding-top:.75rem;padding-bottom:.75rem}
 @media (max-width:48rem){main{padding-top:1.5rem}}
 .vt{margin:.9rem 0 .6rem}.vt2{margin:0 0 .6rem}details.mo{border:1px solid rgba(255,255,255,.08);border-radius:.5rem;margin:.5rem 0;padding:0 .75rem}details.mo>summary{cursor:pointer;padding:.6rem 0;display:flex;justify-content:space-between;gap:1rem;font-weight:600}details.mo>summary span:last-child{font-weight:400;opacity:.75}
+.sh{font-size:1.05rem;font-weight:650;color:#f2f2f4;margin:1.25rem 0 .5rem;padding-left:.6rem;border-left:3px solid #e0b24a;letter-spacing:-.005em}.panel .mh{font-size:1.3rem;font-weight:700;margin-top:2.25rem;padding-bottom:.6rem}.panel .mh>span:last-child{font-size:1.05rem;font-weight:600}
 </style>
 </head>
 <body>
@@ -357,7 +358,7 @@ function monthStats(k){const T=S.settings,nV=S.vehicles.length;
  return{w,e,deliv,maint,other,profit:deliv-maint-other,target:T.monthlyTarget*nV,profTarget:(T.monthlyTarget-T.maintBudget)*nV,maintBudget:T.maintBudget*nV}}
 function openCard(kind,keep){
  const T=S.settings,ms=allMonths();let title='',sub='',body='';
- if(kind=='entregue'){title='Entregue pelos motoristas';sub='Por semana, com Carro 01 e Carro 02 lado a lado';
+ if(kind=='entregue'){title='Entregue pelos motoristas';sub='Valor entregue, mês a mês, por carro e semana a semana';
   const F=window.EF=window.EF||{vid:'',from:'',to:''};
   const vo=S.vehicles.map(v=>`<option value="${v.id}" ${F.vid==v.id?'selected':''}>${esc(v.name)}</option>`).join('');
   const fl=`<div class="flt"><label>Carro<select onchange="EF.vid=this.value;openCard('entregue',1)"><option value="">Todos</option>${vo}</select></label><label>De<input type="date" value="${F.from}" onchange="EF.from=this.value;openCard('entregue',1)"></label><label>Até<input type="date" value="${F.to}" onchange="EF.to=this.value;openCard('entregue',1)"></label>${(F.vid||F.from||F.to)?'<button class="btn g" onclick="EF.vid=EF.from=EF.to=\'\';openCard(\'entregue\',1)">Limpar</button>':''}</div>`;
@@ -367,11 +368,16 @@ function openCard(kind,keep){
   const vorder=S.vehicles.map(v=>v.id);
   const byM={};all.forEach(x=>{(byM[mkey(x.date)]=byM[mkey(x.date)]||[]).push(x)});
   body=fl+`<div class="sum"><div class="tile"><div class="k">Total entregue</div><div class="v" style="font-size:1.125rem">${fmt(tot)}</div></div><div class="tile"><div class="k">Semanas lançadas</div><div class="v" style="font-size:1.125rem">${all.length}</div></div></div>`+
-  (Object.keys(byM).sort().reverse().map(k=>{const ws=byM[k];const mt=ws.reduce((a,x)=>a+x.transferred+(+x.deducted||0),0);
+  (Object.keys(byM).sort().reverse().map(k=>{const ws=byM[k];const wt=x=>x.transferred+(+x.deducted||0);const mt=ws.reduce((a,x)=>a+wt(x),0);
+   const dv=vid=>{const v=S.vehicles.find(x=>x.id==vid)||{};return esc(v.name||'?')+(v.driver?` <span class="k">· ${esc(v.driver)}</span>`:'')};
+   const cars=vorder.filter(v=>ws.some(x=>x.vid==v));
+   const sum=(arr,f)=>arr.reduce((a,x)=>a+(f=='t'?x.transferred:f=='d'?(+x.deducted||0):wt(x)),0);
+   const byCar=`<div class="sh">Por carro neste mês</div><table><tr><th>Carro</th><th class="n">Transferido</th><th class="n">Descontado</th><th class="n">Entregue</th></tr>${cars.map(v=>{const a=ws.filter(x=>x.vid==v);return `<tr><td>${dv(v)}</td><td class="n">${fmt(sum(a,'t'))}</td><td class="n">${fmt(sum(a,'d'))}</td><td class="n">${fmt(sum(a,'x'))}</td></tr>`}).join('')}<tr class="wk"><td>Total do mês</td><td class="n">${fmt(sum(ws,'t'))}</td><td class="n">${fmt(sum(ws,'d'))}</td><td class="n">${fmt(mt)}</td></tr></table>`;
    const g={};ws.forEach(x=>{(g[weekRange(x.date)[0]]=g[weekRange(x.date)[0]]||[]).push(x)});
-   const rows=Object.keys(g).sort().reverse().map(w=>{const it=g[w].slice().sort((a,b)=>vorder.indexOf(a.vid)-vorder.indexOf(b.vid)||a.date.localeCompare(b.date));const wt=it.reduce((a,x)=>a+x.transferred+(+x.deducted||0),0);
-    return `<tr class="wk"><td colspan="3">Semana ${dm(w)} a ${dm(weekRange(w)[1])}</td><td class="n">${fmt(wt)}</td></tr>`+it.map(x=>`<tr><td>${esc(vn(x.vid))}</td><td>${esc(x.label||x.date)}</td><td class="w">${x.deducted>0?fmt(x.transferred)+' transf. + '+fmt(x.deducted)+' desc.':'transferido'}${x.notes?' · '+esc(x.notes):''}</td><td class="n">${fmt(x.transferred+(+x.deducted||0))}</td></tr>`).join('')}).join('');
-   return `<div class="mh"><span>${mname(k)}</span><span>${fmt(mt)}</span></div><table><tr><th>Carro</th><th>Semana</th><th class="w">Detalhe</th><th class="n">Total</th></tr>${rows}</table>`}).join('')||'<div class="empty">Nada neste filtro.</div>')}
+   const rows=Object.keys(g).sort().reverse().map(w=>{const it=g[w];const tw=sum(it,'x');
+    return `<tr class="wk"><td colspan="2"><b>${weekLabel(w)}</b> <span class="k">· ${dm(w)} a ${dm(weekRange(w)[1])}</span></td><td class="n">${fmt(sum(it,'t'))}</td><td class="n">${fmt(sum(it,'d'))}</td><td class="n">${fmt(tw)}</td></tr>`+vorder.filter(v=>it.some(x=>x.vid==v)).map(v=>{const a=it.filter(x=>x.vid==v);const nt=a.map(x=>x.notes).filter(Boolean).join(' · ');return `<tr><td></td><td>${dv(v)}${nt?`<small class="k" style="display:block">${esc(nt)}</small>`:''}</td><td class="n">${fmt(sum(a,'t'))}</td><td class="n">${fmt(sum(a,'d'))}</td><td class="n">${fmt(sum(a,'x'))}</td></tr>`}).join('')}).join('');
+   const byWeek=`<div class="sh">Semana a semana</div><table><tr><th>Semana</th><th>Carro</th><th class="n">Transferido</th><th class="n">Descontado</th><th class="n">Entregue</th></tr>${rows}</table>`;
+   return `<div class="mh"><span>${mname(k)}</span><span>entregue ${fmt(mt)}</span></div>${byCar}${byWeek}`}).join('')||'<div class="empty">Nada neste filtro.</div>')}
  else if(kind=='lucro'){title='Lucro';sub='Valor bruto entregue, despesas e lucro, mês a mês e semana a semana';
   const monS=d=>weekRange(d)[0];
   const dm=d=>d.slice(8)+'/'+d.slice(5,7);
@@ -381,10 +387,10 @@ function openCard(kind,keep){
    const put=(d,vid,f,val)=>{const key=monS(d);wk[key]=wk[key]||{b:0,x:0,v:{}};wk[key].v[vid]=wk[key].v[vid]||{b:0,x:0};wk[key][f]+=val;wk[key].v[vid][f]+=val;cv[vid]=cv[vid]||{b:0,x:0};cv[vid][f]+=val};
    m.w.forEach(x=>put(x.date,x.vid,'b',x.transferred+(+x.deducted||0)));m.e.forEach(x=>put(x.date,x.vid,'x',x.amount));
    const cars=vord.filter(v=>cv[v]);
-   const byCar=`<div class="k" style="margin:.6rem 0 .25rem">Por carro neste mês</div><table><tr><th>Carro</th><th class="n">Bruto</th><th class="n">Despesas</th><th class="n">Lucro</th></tr>${cars.map(v=>`<tr><td>${dv(v)}</td><td class="n">${fmt(cv[v].b)}</td><td class="n">${fmt(cv[v].x)}</td>${lc(cv[v].b,cv[v].x)}</tr>`).join('')}<tr class="wk"><td>Total do mês</td><td class="n">${fmt(m.deliv)}</td><td class="n">${fmt(m.deliv-m.profit)}</td><td class="n">${fmt(m.profit)}</td></tr></table>`;
+   const byCar=`<div class="sh">Por carro neste mês</div><table><tr><th>Carro</th><th class="n">Bruto</th><th class="n">Despesas</th><th class="n">Lucro</th></tr>${cars.map(v=>`<tr><td>${dv(v)}</td><td class="n">${fmt(cv[v].b)}</td><td class="n">${fmt(cv[v].x)}</td>${lc(cv[v].b,cv[v].x)}</tr>`).join('')}<tr class="wk"><td>Total do mês</td><td class="n">${fmt(m.deliv)}</td><td class="n">${fmt(m.deliv-m.profit)}</td><td class="n">${fmt(m.profit)}</td></tr></table>`;
    const rows=Object.keys(wk).sort().reverse().map(w=>{const ed=weekRange(w)[1];const o=wk[w];
-    return `<tr class="wk"><td colspan="2">Semana ${dm(w)} a ${dm(ed)}</td><td class="n">${fmt(o.b)}</td><td class="n">${fmt(o.x)}</td><td class="n ${o.b-o.x<(T.monthlyTarget-T.maintBudget)/4*S.vehicles.length?'warn':'ok'}">${fmt(o.b-o.x)}</td></tr>`+vord.filter(v=>o.v[v]).map(v=>`<tr><td></td><td>${dv(v)}</td><td class="n">${fmt(o.v[v].b)}</td><td class="n">${fmt(o.v[v].x)}</td>${lc(o.v[v].b,o.v[v].x)}</tr>`).join('')}).join('');
-   const byWeek=`<div class="k" style="margin:.9rem 0 .25rem">Semana a semana</div><table><tr><th>Semana</th><th>Carro</th><th class="n">Bruto</th><th class="n">Despesas</th><th class="n">Lucro</th></tr>${rows||'<tr><td class="empty" colspan="5">Sem semanas.</td></tr>'}</table>`;
+    return `<tr class="wk"><td colspan="2"><b>${weekLabel(w)}</b> <span class="k">· ${dm(w)} a ${dm(ed)}</span></td><td class="n">${fmt(o.b)}</td><td class="n">${fmt(o.x)}</td><td class="n ${o.b-o.x<(T.monthlyTarget-T.maintBudget)/4*S.vehicles.length?'warn':'ok'}">${fmt(o.b-o.x)}</td></tr>`+vord.filter(v=>o.v[v]).map(v=>`<tr><td></td><td>${dv(v)}</td><td class="n">${fmt(o.v[v].b)}</td><td class="n">${fmt(o.v[v].x)}</td>${lc(o.v[v].b,o.v[v].x)}</tr>`).join('')}).join('');
+   const byWeek=`<div class="sh">Semana a semana</div><table><tr><th>Semana</th><th>Carro</th><th class="n">Bruto</th><th class="n">Despesas</th><th class="n">Lucro</th></tr>${rows||'<tr><td class="empty" colspan="5">Sem semanas.</td></tr>'}</table>`;
    return `<div class="mh"><span>${mname(k)}</span><span>bruto ${fmt(m.deliv)} · lucro <b class="${m.profit<m.profTarget?'warn':'ok'}">${fmt(m.profit)}</b> <span class="k">/ meta ${fmt(m.profTarget)}</span></span></div>${byCar}${byWeek}`}).join('')}
  else if(kind=='manutencao'||kind=='outras'){const man=kind=='manutencao';title=man?'Manutenção':'Outras despesas';sub=man?'Compras e serviços de manutenção por mês':'Multas, licenças, seguro e outras despesas por mês';
   body=ms.map(k=>{const m=monthStats(k);const list=m.e.filter(x=>man?x.cat=='Manutenção':x.cat!='Manutenção');if(!list.length)return'';const tot=list.reduce((a,x)=>a+x.amount,0);
@@ -404,6 +410,7 @@ const MES=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','De
 function weekLabel(d){if(!d)return'';const e=new Date(weekRange(d)[1]+'T00:00');return Math.ceil(e.getDate()/7)+'ª sem '+MES[e.getMonth()]}
 const lIso=x=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');
 function weekRange(d){const x=new Date(d+'T00:00');const g=(x.getDay()+6)%7;const m=new Date(x);m.setDate(x.getDate()-g);const e=new Date(m);e.setDate(m.getDate()+6);return[lIso(m),lIso(e)]}
+S.weeks.forEach(w=>{if(w.date)w.label=weekLabel(w.date)});
 function openVeh(id,keep){
  if(!keep)V=V0(id);
  {const pm=V.pm;if(pm=='all'){V.from=V.to=''}else if(pm=='week'){[V.from,V.to]=weekRange(V.pref||today())}else if(pm=='month'){const m=V.month||today().slice(0,7);V.from=m+'-01';V.to=lIso(new Date(+m.slice(0,4),+m.slice(5,7),0))}else{V.from=V.pfrom||'';V.to=V.pto||''}}
