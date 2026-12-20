@@ -133,6 +133,7 @@ tr.wk td{background:var(--card2);font-weight:600;font-size:.8125rem;color:var(--
 .sep{height:1px;background:rgba(255,255,255,.12);margin:1.1rem 0 1rem}
 main{padding-top:2.5rem}header{padding-top:.75rem;padding-bottom:.75rem}
 @media (max-width:48rem){main{padding-top:1.5rem}}
+.vt{margin:.9rem 0 .6rem}.vt2{margin:0 0 .6rem}details.mo{border:1px solid rgba(255,255,255,.08);border-radius:.5rem;margin:.5rem 0;padding:0 .75rem}details.mo>summary{cursor:pointer;padding:.6rem 0;display:flex;justify-content:space-between;gap:1rem;font-weight:600}details.mo>summary span:last-child{font-weight:400;opacity:.75}
 </style>
 </head>
 <body>
@@ -153,8 +154,8 @@ const uid=()=>Math.random().toString(36).slice(2,9);
 const seed=()=>({
  settings:{monthlyTarget:500000,maintBudget:100000,weeklyTarget:125000},
  vehicles:[
-  {id:'v1',name:'Carro 01',plate:'LDA-61-79-AB',driver:'',notes:'Grupo WhatsApp: Gestão do Carro - 01'},
-  {id:'v2',name:'Carro 02',plate:'LDA-56-97-AK',driver:'',notes:'Grupo WhatsApp: Gestão do Carro - 02'},
+  {id:'v1',name:'Carro 01',plate:'LDA-61-79-AB',driver:'Eliseu Ferraz',notes:'Grupo WhatsApp: Gestão do Carro - 01'},
+  {id:'v2',name:'Carro 02',plate:'LDA-56-97-AK',driver:'Elísio Bavo',notes:'Grupo WhatsApp: Gestão do Carro - 02'},
   {id:'v3',name:'Carro 03',plate:'LD-67-26-FM',driver:'Gelson Nascimento',notes:'Terceira viatura (aviso de 25/09/2026)'}],
  weeks:[
   {id:'w01',vid:'v1',date:'2026-10-27',label:'3ª sem Out',transferred:62600,deducted:62400,notes:'Valor usado em compras de materiais.'},
@@ -209,6 +210,7 @@ const MAINT_SEED=[
 let S=JSON.parse(localStorage.getItem(KEY)||'null')||seed();
 if(!S.maint)S.maint=MAINT_SEED.map(x=>({...x}));
 {const v3=S.vehicles.find(v=>v.id=='v3');if(v3&&!v3.plate&&!v3.driver){v3.plate='LD-67-26-FM';v3.driver='Gelson Nascimento';v3.notes='Terceira viatura (aviso de 25/09/2026)'}}
+{const dd={v1:'Eliseu Ferraz',v2:'Elísio Bavo'};S.vehicles.forEach(v=>{if(dd[v.id]&&!v.driver)v.driver=dd[v.id]})}
 if(!S.addedV3){S.addedV3=true;if(!S.vehicles.some(v=>v.id=='v3'))S.vehicles.push({id:'v3',name:'Carro 03',plate:'LD-67-26-FM',driver:'Gelson Nascimento',notes:'Terceira viatura (aviso de 25/09/2026)'})}
 ['weeks','expenses','maint'].forEach(c=>{const have=new Set(S[c].map(x=>x.id));EXTRA[c].forEach(x=>{if(!have.has(x.id))S[c].push({...x})})});
 if(!S.settings)S.settings={monthlyTarget:500000,maintBudget:100000,weeklyTarget:125000};
@@ -373,7 +375,7 @@ function openCard(kind,keep){
  o.innerHTML=`<div class="panel"><div class="ph"><h2>${title}</h2><button class="btn g" onclick="closeCard()">Fechar</button></div><div class="sub">${sub}</div>${body||'<div class="empty">Sem registos.</div>'}</div>`;
  if(keep)o.style.animation='none';document.body.appendChild(o);if(keep){const pn=o.querySelector('.panel');pn.style.animation='none';pn.scrollTop=sc}}
 
-let V={id:null,from:'',to:'',q:''};
+let V={id:null,from:'',to:'',q:'',tab:'entregas',mode:'sem'};
 function vset(k,val){V[k]=val;openVeh(V.id,true)}
 function vweek(val){if(!val){V.from=V.to='';}else{const[a,b]=val.split('|');V.from=a;V.to=b}openVeh(V.id,true)}
 const MES=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
@@ -381,7 +383,7 @@ function weekLabel(d){if(!d)return'';const e=new Date(weekRange(d)[1]+'T00:00');
 const lIso=x=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');
 function weekRange(d){const x=new Date(d+'T00:00');const g=(x.getDay()+6)%7;const m=new Date(x);m.setDate(x.getDate()-g);const e=new Date(m);e.setDate(m.getDate()+6);return[lIso(m),lIso(e)]}
 function openVeh(id,keep){
- if(!keep)V={id,from:'',to:'',q:''};
+ if(!keep)V={id,from:'',to:'',q:'',tab:'entregas',mode:'sem'};
  const v=S.vehicles.find(x=>x.id==id);if(!v)return;const T=S.settings;
  const inR=d=>(!V.from||d>=V.from)&&(!V.to||d<=V.to);
  const q=V.q.trim().toLowerCase();
@@ -395,16 +397,30 @@ function openVeh(id,keep){
  const tile=(k,val,c)=>`<div class="tile"><div class="k">${k}</div><div class="v ${c||''}" style="font-size:1.125rem">${val}</div></div>`;
  const fl=`<div class="flt"><label>De<input type="date" value="${V.from}" onchange="vset('from',this.value)"></label><label>Até<input type="date" value="${V.to}" onchange="vset('to',this.value)"></label><label>Semana<select onchange="vweek(this.value)"><option value="">Todas</option>${wopts.map(w=>{const[a,b]=w.split('|');return `<option value="${w}" ${V.from==a&&V.to==b?'selected':''}>${a.slice(8)}/${a.slice(5,7)} a ${b.slice(8)}/${b.slice(5,7)}</option>`}).join('')}</select></label><label>Buscar material/manutenção<input type="search" value="${esc(V.q)}" placeholder="ex.: óleo, filtro, calços" onchange="vset('q',this.value)"></label>${(V.from||V.to||V.q)?'<button class="btn g" onclick="V.from=V.to=V.q=\'\';openVeh(V.id,true)">Limpar</button>':''}</div>`;
  let body=fl+`<div class="sum">${tile('Total entregue',fmt(tot.d))}${tile('Lucro',fmt(tot.l),tot.l<0?'bad':'ok')}${tile('Manutenção',fmt(tot.m),'warn')}${tile('Outras despesas',fmt(tot.o),'bad')}</div>`;
- body+='<div class="mh"><span>Mês a mês</span><span></span></div><table><tr><th>Mês</th><th class="n">Entregue</th><th class="n">Manut.</th><th class="n">Outras</th><th class="n">Lucro</th></tr>'+(ks.map(k=>{const x=st(k);return `<tr><td>${mname(k)}</td><td class="n">${fmt(x.d)}</td><td class="n">${fmt(x.m)}</td><td class="n">${fmt(x.o)}</td><td class="n ${x.l<T.monthlyTarget-T.maintBudget?'warn':'ok'}">${fmt(x.l)}</td></tr>`}).join('')||'<tr><td class="empty" colspan="5">Nada neste período.</td></tr>')+'</table>';
+
  const mtot=M.reduce((a,m)=>a+m.items.reduce((b,i)=>b+i[1],0),0);
- body+=`<div class="mh"><span>Manutenções e materiais comprados</span><span>${fmt(mtot)}</span></div>`+(M.map(m=>{const t=m.items.reduce((b,i)=>b+i[1],0);return `<div class="mt"><div class="it"><div class="l"><b>${m.date}</b>${m.km?` · ${Number(m.km).toLocaleString('pt-PT')} km`:''}<small>${esc(m.notes||'')}</small></div><div class="r"><b>${t?fmt(t):'—'}</b></div></div>${m.items.map(i=>`<div class="mi"><span>${esc(i[0])}</span><span>${fmt(i[1])}</span></div>`).join('')}</div>`}).join('')||'<div class="empty">Nenhuma manutenção encontrada.</div>');
- body+='<div class="mh"><span>Entregas semanais</span><span></span></div>'+(W.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(x=>`<div class="it"><div class="l">${esc(x.label)}<small>${x.date}${x.notes?' · '+esc(x.notes):''}</small></div><div class="r">${fmt(x.transferred+(+x.deducted||0))}<small class="k" style="display:block">${x.deducted>0?fmt(x.transferred)+' transf. + '+fmt(x.deducted)+' desc.':'transferido'}</small></div></div>`).join('')||'<div class="empty">Sem entregas neste período.</div>');
- body+='<div class="mh"><span>Despesas</span><span></span></div>'+(E.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(x=>`<div class="it"><div class="l">${esc(x.desc)}<small>${x.date} · ${esc(x.cat)}</small></div><div class="r">${fmt(x.amount)}</div></div>`).join('')||'<div class="empty">Sem despesas neste período.</div>');
- body+='<div class="mh"><span>Documentos</span><span></span></div>'+(D.map(d=>`<div class="it"><div class="l">${esc(d.type)}<small>${d.due?'vence '+d.due+' · ':''}${esc(d.notes)}</small></div><div class="r"><span class="tag ${d.paid?'ok':(d.due&&d.due<today()?'bad':'warn')}">${d.paid?'em dia':'pendente'}</span></div></div>`).join('')||'<div class="empty">Sem documentos.</div>');
+ const wt=x=>x.transferred+(+x.deducted||0);
+ const tabs=[['entregas','Entregas'],['manut','Manutenção'],['despesas','Despesas'],['docs','Documentos']];
+ body+=`<div class="seg vt">${tabs.map(t=>`<button class="${V.tab==t[0]?'on':''}" onclick="vset('tab','${t[0]}')">${t[1]}</button>`).join('')}</div>`;
+ if(V.tab=='entregas'){
+  body+=`<div class="seg vt2"><button class="${V.mode=='sem'?'on':''}" onclick="vset('mode','sem')">Semanais</button><button class="${V.mode=='mes'?'on':''}" onclick="vset('mode','mes')">Mensais</button></div>`;
+  if(V.mode=='mes'){
+   body+='<table><tr><th>Mês</th><th class="n">Entregue</th><th class="n">Manut.</th><th class="n">Outras</th><th class="n">Lucro</th></tr>'+(ks.map(k=>{const x=st(k);return `<tr><td>${mname(k)}</td><td class="n">${fmt(x.d)}</td><td class="n">${fmt(x.m)}</td><td class="n">${fmt(x.o)}</td><td class="n ${x.l<T.monthlyTarget-T.maintBudget?'warn':'ok'}">${fmt(x.l)}</td></tr>`}).join('')||'<tr><td class="empty" colspan="5">Nada neste período.</td></tr>')+'</table>';
+  }else{
+   body+=ks.map((k,i)=>{const x=st(k);const ws=W.filter(w=>mkey(w.date)==k).sort((a,b)=>b.date.localeCompare(a.date));
+    return `<details class="mo" ${i==0?'open':''}><summary><span>${mname(k)}</span><span>${fmt(x.d)} entregue · lucro ${fmt(x.l)}</span></summary>${ws.map(w=>{const mm=S.maint.some(m=>m.vid==id&&weekRange(m.date)[0]==weekRange(w.date)[0]);return `<div class="it"><div class="l">${esc(w.label)}${mm?' <span class="tag ok">manutenção</span>':''}<small>${dm2(weekRange(w.date)[0])} a ${dm2(weekRange(w.date)[1])}${w.notes?' · '+esc(w.notes):''}</small></div><div class="r">${fmt(wt(w))}<small class="k" style="display:block">${w.deducted>0?fmt(w.transferred)+' transf. + '+fmt(w.deducted)+' desc.':'transferido'}</small></div></div>`}).join('')||'<div class="empty">Sem semanas.</div>'}</details>`}).join('')||'<div class="empty">Sem entregas neste período.</div>';
+  }
+ }else if(V.tab=='manut'){
+  body+=`<div class="mh"><span>Manutenções realizadas</span><span>${fmt(mtot)}</span></div>`+(M.map(m=>{const t=m.items.reduce((b,i)=>b+i[1],0);return `<div class="mt"><div class="it"><div class="l"><b>${m.date}</b> <span class="tag ok">✓ Manutenção realizada</span><small>${m.km?Number(m.km).toLocaleString('pt-PT')+' km':'km não registado'}${m.notes?' · '+esc(m.notes):''}</small></div><div class="r"><b>${t?fmt(t):'—'}</b></div></div>${m.items.length?'<div class="k" style="padding:.25rem 0 .1rem">Materiais comprados</div>':''}${m.items.map(i=>`<div class="mi"><span>${esc(i[0])}</span><span>${fmt(i[1])}</span></div>`).join('')}</div>`}).join('')||'<div class="empty">Nenhuma manutenção encontrada.</div>');
+ }else if(V.tab=='despesas'){
+  body+=(E.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(x=>`<div class="it"><div class="l">${esc(x.desc)}<small>${x.date} · ${esc(x.cat)}</small></div><div class="r">${fmt(x.amount)}</div></div>`).join('')||'<div class="empty">Sem despesas neste período.</div>');
+ }else{
+  body+=(D.map(d=>`<div class="it"><div class="l">${esc(d.type)}<small>${d.due?'vence '+d.due+' · ':''}${esc(d.notes)}</small></div><div class="r"><span class="tag ${d.paid?'ok':(d.due&&d.due<today()?'bad':'warn')}">${d.paid?'em dia':'pendente'}</span></div></div>`).join('')||'<div class="empty">Sem documentos.</div>');
+ }
  const scroll=document.querySelector('.panel')?.scrollTop||0;
  closeCard();
  const o=document.createElement('div');o.className='ov';o.id='ov';o.onclick=e=>{if(e.target==o)closeCard()};
- o.innerHTML=`<div class="panel"><div class="ph"><h2>${esc(v.name)} <span class="k">${esc(v.plate)}</span></h2><button class="btn g" onclick="closeCard()">Fechar</button></div><div class="sub">Histórico completo da viatura</div>${body}</div>`;
+ o.innerHTML=`<div class="panel"><div class="ph"><h2>${esc(v.name)} <span class="k">${esc(v.plate)}</span></h2><button class="btn g" onclick="closeCard()">Fechar</button></div><div class="sub">Motorista: <b>${esc(v.driver)||'não definido'}</b> · ${esc(v.plate)||'sem matrícula'}</div>${body}</div>`;
  if(keep)o.style.animation='none';
  document.body.appendChild(o);if(keep){const pn=o.querySelector('.panel');pn.style.animation='none';pn.scrollTop=scroll}}
 function closeCard(){const o=document.getElementById('ov');if(o)o.remove()}
