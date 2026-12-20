@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Frota Easy Trip · Gestão</title>
+<style>
+:root{color-scheme:dark;
+ --bg:#0e0e10;--side:#131316;--card:#17171b;--card2:#1c1c21;--hover:rgba(255,255,255,.05);--line:#26262c;
+ --tx:#e8e8ec;--mut:#8b8b95;--ac:#7b68ee;--acs:rgba(123,104,238,.16);
+ --ok:#4cc38a;--bad:#ec5f6e;--warn:#e5a83b;--r:8px;--r-s:6px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font:400 13.5px/1.5 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--tx);-webkit-font-smoothing:antialiased}
+.app{display:grid;grid-template-columns:14rem 1fr;min-height:100vh}
+aside{background:var(--side);border-right:1px solid var(--line);padding:.75rem .6rem;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:1rem}
+.brand{display:flex;align-items:center;gap:.5rem;font-weight:600;font-size:.9375rem;padding:.35rem .5rem}
+.logo{width:1.4rem;height:1.4rem;border-radius:5px;background:var(--ac);color:#fff;display:grid;place-items:center;font-size:.75rem;font-weight:700}
+.sec{color:var(--mut);font-size:.75rem;padding:0 .5rem;margin-bottom:.25rem}
+nav{display:flex;flex-direction:column;gap:1px}
+nav button{display:flex;align-items:center;gap:.6rem;background:none;border:0;color:var(--tx);padding:.4rem .5rem;border-radius:var(--r-s);cursor:pointer;font:inherit;text-align:left;transition:background .12s}
+nav button i{font-style:normal;color:var(--mut);width:1rem;text-align:center}
+nav button:hover{background:var(--hover)}
+nav button.on{background:var(--card2)}nav button.on i{color:var(--ac)}
+.side-foot{margin-top:auto;display:flex;flex-direction:column;gap:.35rem}
+.content{min-width:0}
+header{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:.75rem;padding:.55rem 1.5rem;background:var(--bg);border-bottom:1px solid var(--line);min-height:2.75rem}
+header .sp{margin-left:auto}
+main{padding:1.25rem 1.5rem 4rem;max-width:78rem;animation:enter .18s ease-out both}
+@keyframes enter{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.hello{font-size:1.375rem;font-weight:600;letter-spacing:-.015em;margin:.1rem 0 1rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:.9rem 1rem}
+.card h3{font-size:.8125rem;font-weight:600;color:var(--mut);margin:0 0 .7rem;text-transform:none}
+.grid{display:grid;gap:.6rem;grid-template-columns:repeat(auto-fit,minmax(12rem,1fr))}
+.tile{background:var(--card2);border:1px solid var(--line);border-radius:var(--r);padding:.75rem .85rem;display:flex;flex-direction:column;gap:.25rem}
+.tile .hd{display:flex;justify-content:space-between;align-items:center}
+.ic{display:none}
+.k{color:var(--mut);font-size:.75rem}
+.v{font-size:1.375rem;font-weight:600;letter-spacing:-.02em;line-height:1.2;font-variant-numeric:tabular-nums}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}
+h2{font-size:.9375rem;font-weight:600;margin:1.5rem 0 .6rem}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:.5rem .6rem;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+th{color:var(--mut);font-weight:500;font-size:.75rem}
+tr:not(:first-child):hover td{background:var(--hover)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+form{display:grid;gap:.5rem;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));margin-bottom:.9rem}
+label{font-size:.75rem;color:var(--mut);display:flex;flex-direction:column;gap:.25rem}
+input,select,textarea{background:var(--card2);border:1px solid var(--line);color:var(--tx);padding:.45rem .6rem;border-radius:var(--r-s);font:inherit;width:100%;transition:border-color .12s}
+input:focus,select:focus{outline:0;border-color:var(--ac)}
+.btn{background:var(--tx);color:#111;border:0;padding:.45rem .8rem;border-radius:var(--r-s);cursor:pointer;font:500 13px/1.2 inherit;font-family:inherit;align-self:end;transition:opacity .12s}
+.btn:hover{opacity:.88}.btn:active{opacity:.75}
+.btn.g{background:transparent;border:1px solid var(--line);color:var(--tx)}
+.btn.g:hover{background:var(--hover);opacity:1}
+.x{background:none;border:0;color:var(--mut);cursor:pointer;border-radius:4px;padding:.15rem .4rem}
+.x:hover{background:rgba(236,95,110,.14);color:var(--bad)}
+.row{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center;margin:.5rem 0}
+.tag{padding:.1rem .45rem;border-radius:4px;font-size:.6875rem;font-weight:600;letter-spacing:.02em;text-transform:uppercase;background:var(--card2);color:var(--mut);border:0}
+.tag.bad{background:rgba(236,95,110,.14);color:var(--bad)}.tag.warn{background:rgba(229,168,59,.14);color:var(--warn)}.tag.ok{background:rgba(76,195,138,.14);color:var(--ok)}
+.empty{color:var(--mut);padding:.75rem}
+.bar{background:var(--line);border-radius:2px;height:3px;margin-top:.4rem;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:2px;width:var(--w)}
+.chart{position:relative;display:flex;align-items:flex-end;gap:.4rem;height:10rem;padding-top:.5rem;margin-top:.4rem}
+.chart .col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:.35rem;min-width:0}
+.chart .b{width:100%;max-width:1.6rem;border-radius:3px 3px 0 0;background:var(--ac);transform-origin:bottom;animation:grow .35s ease-out both}
+.chart .b.lo{background:#3a3a44}
+@keyframes grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+.chart .lb{font-size:.6875rem;color:var(--mut);white-space:nowrap}
+.chart .tl{position:absolute;left:0;right:0;border-top:1px dashed #4a4a55;pointer-events:none}
+.chart .tl span{position:absolute;right:0;top:-1.05rem;font-size:.6875rem;color:var(--mut)}
+.two{display:grid;gap:.75rem;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+@media (max-width:60rem){.two{grid-template-columns:1fr}}
+@media (max-width:48rem){.app{grid-template-columns:1fr}aside{position:static;height:auto}nav{flex-direction:row;overflow-x:auto}.side-foot{display:none}main{padding:1rem}header{padding:.5rem 1rem}table{font-size:.8125rem}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+@media (prefers-contrast:more){.card{border-color:var(--mut)}}
+
+.app,aside,.content{display:contents}
+header{gap:1.25rem;padding:.55rem 1.5rem;flex-wrap:wrap}
+header .brand{padding:0}
+nav{flex-direction:row;gap:2px;flex-wrap:wrap}
+nav button{padding:.4rem .75rem}
+nav button.on{background:var(--card2);color:var(--tx)}
+header .sp{margin-left:auto}
+main{max-width:72rem;margin:0 auto}
+
+.card.click{cursor:pointer;transition:background .12s,border-color .12s}
+.card.click:hover{background:var(--card2);border-color:#35353d}
+.card.click:active{background:var(--hover)}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:50;display:flex;justify-content:flex-end;animation:fade .15s ease-out}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.panel{width:min(44rem,100%);height:100%;background:var(--side);border-left:1px solid var(--line);overflow:auto;padding:1.25rem 1.5rem 3rem;animation:slide .2s ease-out}
+@keyframes slide{from{transform:translateX(24px);opacity:0}to{transform:none;opacity:1}}
+.panel .ph{display:flex;align-items:center;gap:.75rem;margin-bottom:.25rem}
+.panel .ph h2{margin:0;font-size:1.125rem;flex:1}
+.panel .sub{color:var(--mut);margin-bottom:1rem}
+.panel .mh{display:flex;justify-content:space-between;align-items:baseline;padding:.6rem 0 .35rem;margin-top:.75rem;border-bottom:1px solid var(--line);font-weight:600}
+.panel .mh span:last-child{font-variant-numeric:tabular-nums}
+.panel .it{display:flex;justify-content:space-between;gap:1rem;padding:.4rem 0;border-bottom:1px solid var(--line)}
+.panel .it:last-child{border-bottom:0}
+.panel .it .l{min-width:0}.panel .it .l small{display:block;color:var(--mut)}
+.panel .it .r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.panel table{margin-top:.5rem}
+.vrow{cursor:pointer}.vrow:hover td{background:var(--hover)}
+.sum{display:grid;gap:.5rem;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));margin:.25rem 0 .5rem}.sum .tile{padding:.6rem .75rem}
+.flt{display:grid;gap:.5rem;grid-template-columns:repeat(auto-fit,minmax(8.5rem,1fr));margin-bottom:.75rem;align-items:end}.flt form{margin:0}
+.mt{border-bottom:1px solid var(--line);padding-bottom:.35rem;margin-bottom:.25rem}.mi{display:flex;justify-content:space-between;padding:.1rem 0 .1rem 1rem;color:var(--mut);font-size:.8125rem}.mi span:last-child{font-variant-numeric:tabular-nums}
+.lf{grid-template-columns:repeat(auto-fit,minmax(13rem,1fr))}.lf .wide{grid-column:1/-1}textarea{resize:vertical;font-family:inherit}
+.toast{position:fixed;bottom:1.25rem;left:50%;transform:translateX(-50%);background:var(--card2);border:1px solid var(--line);padding:.6rem 1rem;border-radius:var(--r);z-index:60;box-shadow:0 8px 30px rgba(0,0,0,.4)}
+form{align-items:end}label{justify-content:flex-end}
+form>label{min-width:0}
+.vrow .bar{width:100%;min-width:7rem}.vrow td{vertical-align:top}
+
+main{max-width:min(96rem,100%);padding-left:2rem;padding-right:2rem}
+header{padding-left:2rem;padding-right:2rem}
+.card{overflow-x:auto}
+table th,table td{white-space:nowrap}
+table th.w,table td.w{white-space:normal;min-width:14rem;width:100%}
+.grid{grid-template-columns:repeat(auto-fit,minmax(14rem,1fr))}
+.sum{grid-template-columns:repeat(auto-fit,minmax(10rem,1fr))}
+.vrow td:first-child{min-width:10rem}
+.vrow td.n{min-width:9rem}
+@media (max-width:48rem){main{padding-left:1rem;padding-right:1rem}header{padding-left:1rem;padding-right:1rem}}
+tr.sub td{color:var(--mut);font-size:.8125rem;padding-top:.2rem;padding-bottom:.2rem}
+.grid{align-items:stretch}.grid .card{display:flex;flex-direction:column;min-height:6.5rem}.grid .card .bar{margin-top:auto}
+.vrow td.n .bar{margin-top:.35rem}
+tr.wk td{background:var(--card2);font-weight:600;font-size:.8125rem;color:var(--mut)}
+.warnbox{padding:.5rem .75rem;border:1px solid var(--line);border-left:3px solid #e0a43a;border-radius:var(--r);background:var(--card2);margin:.25rem 0;color:var(--fg,#ddd)}.warnbox.bad{border-left-color:#e5575a}
+.now{display:flex;align-items:flex-end;justify-content:space-between;gap:1rem;margin:.25rem 0 1rem}.now .nw{color:#f2f2f4;font-size:1.5rem;font-weight:600;letter-spacing:-.01em;line-height:1.2}
+.row{flex-wrap:wrap;align-items:flex-end}
+.bar2{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem}
+.seg{display:inline-flex;background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:2px}.seg button{border:0;background:transparent;color:var(--mut);padding:.35rem .9rem;border-radius:999px;cursor:pointer;font:inherit}.seg button.on{background:var(--bg);color:#f2f2f4;box-shadow:0 0 0 1px var(--line)}
+.pill{display:inline-flex;align-items:center;gap:.25rem;height:2.1rem;padding:0 .75rem;border:1px solid var(--line);border-radius:999px;background:var(--card2);color:var(--mut);font:inherit;cursor:pointer}.pill.nav{padding:0 .35rem;cursor:default}.pill.nav button{border:0;background:transparent;color:var(--mut);cursor:pointer;padding:.25rem .5rem;border-radius:999px;font:inherit}.pill.nav button:hover{color:#fff}.pill.nav input{border:0;background:transparent;height:auto;padding:0 .25rem;color:inherit}
+.sep{height:1px;background:rgba(255,255,255,.12);margin:1.1rem 0 1rem}
+main{padding-top:2.5rem}header{padding-top:.75rem;padding-bottom:.75rem}
+@media (max-width:48rem){main{padding-top:1.5rem}}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand"><span class="logo">E</span>Frota Easy Trip</div>
+ <nav id="nav"></nav>
+ <div class="sp row" style="margin:0">
+  <button class="btn g" onclick="exportJSON()">Exportar</button>
+  <label class="btn g" style="cursor:pointer;flex-direction:row;color:var(--tx)">Importar<input type="file" accept=".json" hidden onchange="importJSON(event)"></label>
+ </div>
+</header>
+<main id="main"></main>
+<script>
+const KEY='frota-easy-trip-v2';
+const fmt=n=>(Number(n)||0).toLocaleString('pt-PT')+' Kz';
+const today=()=>new Date().toISOString().slice(0,10);
+const uid=()=>Math.random().toString(36).slice(2,9);
+const seed=()=>({
+ settings:{monthlyTarget:500000,maintBudget:100000,weeklyTarget:125000},
+ vehicles:[
+  {id:'v1',name:'Carro 01',plate:'LDA-61-79-AB',driver:'',notes:'Grupo WhatsApp: Gestão do Carro - 01'},
+  {id:'v2',name:'Carro 02',plate:'LDA-56-97-AK',driver:'',notes:'Grupo WhatsApp: Gestão do Carro - 02'},
+  {id:'v3',name:'Carro 03',plate:'LD-67-26-FM',driver:'Gelson Nascimento',notes:'Terceira viatura (aviso de 25/09/2026)'}],
+ weeks:[
+  {id:'w01',vid:'v1',date:'2026-10-27',label:'3ª sem Out',transferred:62600,deducted:62400,notes:'Valor usado em compras de materiais.'},
+  {id:'w02',vid:'v1',date:'2026-11-09',label:'1ª sem Nov',transferred:125000,deducted:0,notes:''},
+  {id:'w03',vid:'v1',date:'2026-11-16',label:'2ª sem Nov',transferred:25800,deducted:74200,notes:'Compras de materiais e um dia de folga.'},
+  {id:'w04',vid:'v1',date:'2026-11-23',label:'3ª sem Nov',transferred:125000,deducted:0,notes:''},
+  {id:'w05',vid:'v1',date:'2026-11-29',label:'4ª sem Nov',transferred:125000,deducted:0,notes:''},
+  {id:'w06',vid:'v1',date:'2026-12-03',label:'1ª sem Dez',transferred:45400,deducted:79600,notes:'Valor usado nas compras de materiais do mês.'},
+  {id:'w07',vid:'v1',date:'2026-12-15',label:'2ª sem Dez',transferred:95000,deducted:30000,notes:'Multa de 30.000 Kz por falta de licença de táxi.'},
+  {id:'w11',vid:'v2',date:'2026-09-20',label:'3ª sem Set',transferred:125000,deducted:0,notes:''},
+  {id:'w12',vid:'v2',date:'2026-10-04',label:'4ª sem Set',transferred:125000,deducted:0,notes:''},
+  {id:'w13',vid:'v2',date:'2026-10-22',label:'2ª sem Out',transferred:120000,deducted:0,notes:'100.000 transferidos + 20.000 em mão. Em falta: 5.000 Kz.'},
+  {id:'w18',vid:'v2',date:'2026-11-10',label:'1ª sem Nov',transferred:90000,deducted:0,notes:'Semana abaixo da meta de 125.000 Kz.'},
+  {id:'w19',vid:'v2',date:'2026-11-18',label:'2ª sem Nov',transferred:80000,deducted:0,notes:'Tivemos 2 dias off.'},
+  {id:'w14',vid:'v2',date:'2026-11-22',label:'3ª sem Nov',transferred:125000,deducted:0,notes:''},
+  {id:'w15',vid:'v2',date:'2026-12-02',label:'4ª sem Nov',transferred:125000,deducted:0,notes:''},
+  {id:'w16',vid:'v2',date:'2026-12-07',label:'1ª sem Dez',transferred:0,deducted:125000,notes:'Semana usada em materiais (41.500) e licenças dos dois carros (84.000).'},
+  {id:'w17',vid:'v2',date:'2026-12-16',label:'2ª sem Dez',transferred:125000,deducted:0,notes:'Comprovativos referentes ao pagamento deste mês.'}],
+ expenses:[
+  {id:'e01',vid:'v1',date:'2026-10-27',cat:'Manutenção',desc:'Óleo, filtros, calços, porca, perno, mão de obra',amount:62400},
+  {id:'e02',vid:'v1',date:'2026-11-04',cat:'Seguro',desc:'Pagamento do seguro',amount:20034},
+  {id:'e03',vid:'v1',date:'2026-11-16',cat:'Manutenção',desc:'Óleo, filtros (ar, óleo, AC), mão de obra · 166.219 km',amount:74200},
+  {id:'e04',vid:'v1',date:'2026-12-03',cat:'Manutenção',desc:'Óleo 61.600, filtro ar 6.000, filtro óleo 2.000, mão de obra 10.000 · 173.040 km',amount:79600},
+  {id:'e05',vid:'v1',date:'2026-12-15',cat:'Multa',desc:'Falta de licença de táxi',amount:30000},
+  {id:'e06',vid:'v1',date:'2026-12-07',cat:'Licença',desc:'Tratamento da licença de táxi (paga na semana do Carro 02)',amount:40000},
+  {id:'e11',vid:'v2',date:'2026-10-11',cat:'Manutenção',desc:'Óleo 10.450, filtro óleo 3.000, filtro ar 8.500',amount:21950},
+  {id:'e12',vid:'v2',date:'2026-11-09',cat:'Manutenção',desc:'Manutenção realizada · 68.118 km',amount:0},
+  {id:'e13',vid:'v2',date:'2026-12-07',cat:'Manutenção',desc:'Óleo, filtros, jogo de velas, mão de obra',amount:41500},
+  {id:'e14',vid:'v2',date:'2026-12-07',cat:'Licença',desc:'Tratamento da licença de táxi',amount:40000},
+  {id:'e15',vid:'v2',date:'2026-12-07',cat:'Licença',desc:'Carta de solicitação das licenças (2 carros)',amount:4000}],
+ docs:[
+  {id:'d1',vid:'v1',type:'IVM',due:'2026-09-21',paid:false,notes:'Comunicado de 18/09/2026: confirmar se foi regularizado'},
+  {id:'d2',vid:'v2',type:'IVM',due:'2026-09-21',paid:false,notes:'Comunicado de 18/09/2026: confirmar se foi regularizado'},
+  {id:'d3',vid:'v1',type:'Licença de táxi',due:'',paid:true,notes:'Tratada em dez/2026'},
+  {id:'d4',vid:'v2',type:'Licença de táxi',due:'',paid:true,notes:'Tratada em dez/2026'},
+  {id:'d5',vid:'v1',type:'Seguro',due:'',paid:true,notes:'Pago em 04/11/2026 (20.034 Kz)'}],
+ notices:[
+  {id:'n1',date:'2026-09-25',text:'Novo integrante da frota: viatura LD 67-26-FM, motorista Gelson Nascimento.'},
+  {id:'n2',date:'2026-09-18',text:'IVM deve estar regularizado a partir de 21/09/2026.'},
+  {id:'n3',date:'2026-09-11',text:'Chuvas fortes: estacionar até a chuva parar e confirmar receção.'}]
+});
+/*EXTRA_START*/
+const EXTRA={weeks:[],expenses:[],maint:[]};
+/*EXTRA_END*/
+const MAINT_SEED=[
+ {id:'m01',vid:'v1',date:'2026-10-27',km:'',items:[['Óleo',10750],['Filtro de ar',8500],['Filtro de óleo',3000],['Porca',950],['Perno',1000],['Calços',23200],['Mão de obra',15000]],notes:'Compras de materiais para a manutenção'},
+ {id:'m02',vid:'v1',date:'2026-11-16',km:'166219',items:[['Óleo',48200],['Filtro de ar',8500],['Filtro de óleo',3000],['Filtro de AC',4500],['Mão de obra',10000]],notes:'Manutenção realizada com sucesso'},
+ {id:'m03',vid:'v1',date:'2026-12-03',km:'173040',items:[['Óleo',61600],['Filtro de ar',6000],['Filtro de óleo',2000],['Mão de obra',10000]],notes:'Feito com sucesso'},
+ {id:'m11',vid:'v2',date:'2026-10-11',km:'',items:[['Óleo',10450],['Filtro de óleo',3000],['Filtro de ar',8500]],notes:''},
+ {id:'m12',vid:'v2',date:'2026-11-09',km:'68118',items:[],notes:'Manutenção realizada com sucesso (valor não lançado no grupo)'},
+ {id:'m13',vid:'v2',date:'2026-12-07',km:'',items:[['Óleo',12000],['Filtro de óleo',2500],['Filtro de ar',6000],['Filtro de AC',5000],['Jogo de velas',12000],['Mão de obra',4000]],notes:'Compras de materiais'}];
+let S=JSON.parse(localStorage.getItem(KEY)||'null')||seed();
+if(!S.maint)S.maint=MAINT_SEED.map(x=>({...x}));
+{const v3=S.vehicles.find(v=>v.id=='v3');if(v3&&!v3.plate&&!v3.driver){v3.plate='LD-67-26-FM';v3.driver='Gelson Nascimento';v3.notes='Terceira viatura (aviso de 25/09/2026)'}}
+if(!S.addedV3){S.addedV3=true;if(!S.vehicles.some(v=>v.id=='v3'))S.vehicles.push({id:'v3',name:'Carro 03',plate:'LD-67-26-FM',driver:'Gelson Nascimento',notes:'Terceira viatura (aviso de 25/09/2026)'})}
+['weeks','expenses','maint'].forEach(c=>{const have=new Set(S[c].map(x=>x.id));EXTRA[c].forEach(x=>{if(!have.has(x.id))S[c].push({...x})})});
+if(!S.settings)S.settings={monthlyTarget:500000,maintBudget:100000,weeklyTarget:125000};
+const save=()=>localStorage.setItem(KEY,JSON.stringify(S));
+const vn=id=>(S.vehicles.find(v=>v.id==id)||{name:'—'}).name;
+const vopts=()=>S.vehicles.map(v=>`<option value="${v.id}">${v.name}</option>`).join('');
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let tab='painel',month=today().slice(0,7);
+let PM='month',pref=today(),pfrom='',pto='';
+const tabs={painel:'Painel',lancar:'Lançar semana',semanas:'Semanas',manut:'Manutenções',despesas:'Despesas',docs:'Documentos',veiculos:'Veículos',avisos:'Avisos'};
+const ICO={"painel": "▦", "semanas": "▤", "despesas": "◔", "docs": "❏", "veiculos": "◈", "avisos": "✦"};
+function nav(){document.getElementById('nav').innerHTML=Object.entries(tabs).map(([k,v])=>`<button class="${k==tab?'on':''}" onclick="tab='${k}';render()">${v}</button>`).join('')}
+function del(col,id){if(confirm('Remover este registo?')){S[col]=S[col].filter(x=>x.id!=id);save();render()}}
+function add(col,e,extra){e.preventDefault();const o={id:uid()};new FormData(e.target).forEach((v,k)=>o[k]=v);['transferred','deducted','amount'].forEach(k=>{if(k in o)o[k]=+o[k]||0});if('paid' in o||col=='docs')o.paid=!!o.paid;S[col].unshift(o);save();render()}
+function render(){nav();const m=document.getElementById('main');m.innerHTML=views[tab]();m.style.animation='none';m.offsetHeight;m.style.animation=''}
+const views={
+painel(){
+ const T0=S.settings;
+ let pf,pt,fac=1,plab,pname='mês';
+ if(PM=='week'){[pf,pt]=weekRange(pref);fac=T0.weeklyTarget/T0.monthlyTarget;plab='Semana '+dm2(pf)+' a '+dm2(pt);pname='semana'}
+ else if(PM=='range'){pf=pfrom||'0000-01-01';pt=pto||'9999-12-31';if(pfrom&&pto)fac=Math.max(1,(new Date(pto)-new Date(pfrom))/864e5+1)/30;plab=(pfrom?dm2(pfrom):'início')+' a '+(pto?dm2(pto):'hoje');pname='período'}
+ else{pf=month+'-01';pt=month+'-31';plab=mname(month)}
+ const T={...T0,monthlyTarget:T0.monthlyTarget*fac,maintBudget:T0.maintBudget*fac};
+ const w=S.weeks.filter(x=>x.date>=pf&&x.date<=pt),ex=S.expenses.filter(x=>x.date>=pf&&x.date<=pt);
+ const nV=S.vehicles.length,target=T.monthlyTarget*nV;
+ const deliv=w.reduce((a,x)=>a+x.transferred+(+x.deducted||0),0);
+ const maint=ex.filter(x=>x.cat=='Manutenção').reduce((a,x)=>a+x.amount,0);
+ const other=ex.filter(x=>x.cat!='Manutenção').reduce((a,x)=>a+x.amount,0);
+ const profit=deliv-maint-other,profTarget=(T.monthlyTarget-T.maintBudget)*nV;
+ const pend=S.docs.filter(d=>!d.paid);
+ const pct=(a,b)=>b?Math.min(100,Math.round(a/b*100)):0;
+ const bar=(a,b,c)=>`<div class="bar"><i style="--w:${pct(a,b)}%;background:${c}"></i></div>`;
+ const per=S.vehicles.map(v=>{
+  const i=w.filter(x=>x.vid==v.id).reduce((a,x)=>a+x.transferred+(+x.deducted||0),0);
+  const m=ex.filter(x=>x.vid==v.id&&x.cat=='Manutenção').reduce((a,x)=>a+x.amount,0);
+  const o=ex.filter(x=>x.vid==v.id&&x.cat!='Manutenção').reduce((a,x)=>a+x.amount,0);
+  const l=i-m-o;
+  return `<tr class="vrow" onclick="openVeh('${v.id}')"><td>${esc(v.name)} <span class="k">›</span><div class="k">${esc(v.plate)}</div></td>
+  <td class="n">${fmt(i)}<div class="k">de ${fmt(T.monthlyTarget)}</div>${bar(i,T.monthlyTarget,'var(--ac)')}</td>
+  <td class="n ${m>T.maintBudget?'bad':''}">${fmt(m)}<div class="k">de ${fmt(T.maintBudget)}</div>${bar(m,T.maintBudget,m>T.maintBudget?'var(--bad)':'var(--warn)')}</td>
+  <td class="n">${fmt(o)}</td>
+  <td class="n ${l<T.monthlyTarget-T.maintBudget?'warn':'ok'}">${fmt(l)}<div class="k">meta ${fmt(T.monthlyTarget-T.maintBudget)}</div></td></tr>`}).join('');
+ const mon=d=>{const x=new Date(d+'T00:00');const g=(x.getDay()+6)%7;x.setDate(x.getDate()-g);return x.toISOString().slice(0,10)};
+ const buck={};S.weeks.forEach(x=>{const m=mon(x.date);buck[m]=(buck[m]||0)+x.transferred+(+x.deducted||0)});
+ const keys=Object.keys(buck).sort().slice(-12),wt=T.weeklyTarget*nV,mx=Math.max(wt*1.15,...keys.map(k=>buck[k]));
+ const chartH=`<div class="chart">${wt?`<div class="tl" style="bottom:calc(${wt/mx*100}% * .86 + 1.4rem)"><span>meta ${fmt(wt)}</span></div>`:''}${keys.map((k,i)=>`<div class="col"><div class="b ${buck[k]<wt*.9?'lo':''}" style="height:${Math.max(4,buck[k]/mx*86)}%;animation-delay:${i*40}ms" title="${fmt(buck[k])}"></div><div class="lb">${k.slice(8)}/${k.slice(5,7)}</div></div>`).join('')}</div>`;
+ const cw=weekRange(today()),ce=new Date(cw[1]+'T00:00'),curW=Math.ceil(ce.getDate()/7)+'ª semana de '+mname(lIso(ce).slice(0,7)).split(' ')[0];
+ const seg=(m,l)=>`<button class="${PM==m?'on':''}" onclick="PM='${m}';render()">${l}</button>`;
+ const step=n=>`pref=lIso(new Date(new Date(weekRange(pref)[0]+'T00:00').getTime()+(${n})*6048e5+36e5));render()`;
+ const ctl=PM=='week'?`<span class="pill nav"><button onclick="${step(-1)}" title="Semana anterior">◀</button><input type="date" value="${pref}" onchange="pref=this.value||today();render()"><button onclick="${step(1)}" title="Semana seguinte">▶</button></span><button class="pill" onclick="pref=today();render()">Esta semana</button>`:PM=='range'?`<span class="pill nav"><input type="date" value="${pfrom}" onchange="pfrom=this.value;render()" title="De"><span class="k">até</span><input type="date" value="${pto}" onchange="pto=this.value;render()" title="Até"></span>`:`<span class="pill nav"><input type="month" value="${month}" onchange="month=this.value;render()"></span><button class="pill" onclick="month=today().slice(0,7);render()">Este mês</button>`;
+ const DS=['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];
+ const wname=d=>{const e=new Date(weekRange(d)[1]+'T00:00');return Math.ceil(e.getDate()/7)+'ª semana de '+mname(lIso(e).slice(0,7)).split(' ')[0]};
+ let ttl,tsub,top;const t0=today(),fd=d=>d.slice(8)+'/'+d.slice(5,7)+'/'+d.slice(0,4),wd=d=>DS[new Date(d+'T00:00').getDay()];
+ if(PM=='week'){ttl=wname(pref);const cur=pf==cw[0];tsub=dm2(pf)+' a '+dm2(pt)+(cur?' · semana atual':'');top=cur?'Hoje · '+wd(t0)+', '+fd(t0):'A ver · '+dm2(pf)+' a '+fd(pt)}
+ else if(PM=='range'){ttl='Período livre';tsub=plab;top='A ver · '+(pfrom?fd(pfrom):'início')+' a '+(pto?fd(pto):'hoje')}
+ else{const cur=month==t0.slice(0,7);ttl=mname(month);tsub=cur?'mês atual':'mês completo';top=cur?'Hoje · '+wd(t0)+', '+fd(t0):'A ver · '+fd(month+'-01')+' a '+fd(month+'-'+String(new Date(+month.slice(0,4),+month.slice(5,7),0).getDate()).padStart(2,'0'))}
+ return `<div class="now"><div><div class="k">${top}</div><div class="nw">${ttl}</div></div></div>
+ <div class="bar2"><div class="seg">${seg('week','Semana')}${seg('month','Mês')}${seg('range','Período')}</div>${ctl}<button class="btn" style="margin-left:auto" onclick="tab='lancar';render()">+ Lançar semana</button></div>
+ <div class="sep"></div>
+ <div class="k" style="margin:0 0 1rem">Meta ${fmt(T.monthlyTarget)} por carro · manutenção ${fmt(T.maintBudget)} · lucro ${fmt(T.monthlyTarget-T.maintBudget)}</div>
+ <div class="grid">
+ <div class="card click" onclick="window.EF=null;openCard('entregue')"><div class="k">Entregue pelos motoristas</div><div class="v">${fmt(deliv)}</div><div class="k">meta ${fmt(target)}</div>${bar(deliv,target,'var(--ac)')}</div>
+ <div class="card click" onclick="openCard('lucro')"><div class="k">Lucro d${pname=='mês'?'o mês':pname=='semana'?'a semana':'o período'}</div><div class="v ${profit<profTarget?'warn':'ok'}">${fmt(profit)}</div><div class="k">bruto ${fmt(deliv)} · meta ${fmt(profTarget)}</div>${bar(profit,profTarget,'var(--ok)')}</div>
+ <div class="card click" onclick="openCard('manutencao')"><div class="k">Manutenção</div><div class="v ${maint>T.maintBudget*nV?'bad':'warn'}">${fmt(maint)}</div><div class="k">orçamento ${fmt(T.maintBudget*nV)}</div>${bar(maint,T.maintBudget*nV,'var(--warn)')}</div>
+ <div class="card click" onclick="openCard('outras')"><div class="k">Outras despesas (multas, licenças, seguro…)</div><div class="v bad">${fmt(other)}</div></div>
+ <div class="card click" onclick="openCard('docs')"><div class="k">Documentos pendentes</div><div class="v ${pend.length?'warn':'ok'}">${pend.length}</div></div></div>
+ <h2>Por viatura</h2><div class="card"><table><tr><th>Viatura</th><th class="n">Entregue</th><th class="n">Manutenção</th><th class="n">Outras despesas</th><th class="n">Lucro</th></tr>${per||'<tr><td class="empty">Sem viaturas</td></tr>'}</table></div>
+ <h2>Pendências</h2><div class="card">${weekAlerts().map(a=>`<div style="padding:.3rem 0">• <b>${esc(vn(a.vid))}</b> — semana ${dm2(a.from)} a ${dm2(a.to)} sem lançamento <span class="tag bad">em atraso</span> <button class="btn g" style="margin-left:.5rem" onclick="goLancar('${a.vid}','${a.to}')">Lançar</button></div>`).join('')}${pend.map(d=>`<div style="padding:.3rem 0">• <b>${esc(vn(d.vid))}</b> — ${esc(d.type)} ${d.due?'(até '+d.due+')':''} <span class="tag ${d.due&&d.due<today()?'bad':'warn'}">${d.due&&d.due<today()?'em atraso':'pendente'}</span></div>`).join('')||(weekAlerts().length?'':'<div class="empty">Tudo em dia.</div>')}</div>
+ <h2>Metas</h2><form onsubmit="setT(event)"><label>Meta mensal por carro (Kz)<input type="number" name="monthlyTarget" value="${T.monthlyTarget}"></label><label>Orçamento de manutenção (Kz)<input type="number" name="maintBudget" value="${T.maintBudget}"></label><label>Meta semanal (Kz)<input type="number" name="weeklyTarget" value="${T.weeklyTarget}"></label><button class="btn">Guardar</button></form>`},
+lancar(){return `<h2>Lançar semana fechada</h2>
+ <div class="k" style="margin-bottom:.6rem">Preencha uma vez só: a semana, os materiais comprados e as outras despesas. O sistema cria os registos nas abas Semanas, Manutenções e Despesas.</div>
+ <form onsubmit="lancar(event)" class="lf" onchange="lcheck(this)">
+  <label>Viatura<select name="vid">${vopts()}</select></label>
+  <label>Data de fecho da semana<input type="date" name="date" value="${today()}" required onchange="this.form.label.value=weekLabel(this.value)"></label>
+  <label>Semana (automática)<input name="label" value="${weekLabel(today())}" readonly style="opacity:.8"></label>
+  <label>Valor transferido (Kz)<input type="number" name="transferred" required></label>
+  <label>Quilometragem (opcional)<input type="number" name="km" placeholder="ex.: 173040"></label>
+  <label class="wide">Materiais comprados / manutenção (uma linha por item: nome: valor)<textarea name="mat" rows="5" placeholder="Óleo: 61.600&#10;Filtro de ar: 6.000&#10;Mão de obra: 10.000"></textarea></label>
+  <label>Categoria das outras despesas<select name="cat"><option>Multa</option><option>Licença</option><option>Seguro</option><option>IVM</option><option>Combustível</option><option>Outro</option></select></label>
+  <label class="wide">Outras despesas (uma linha por item: descrição: valor)<textarea name="oth" rows="3" placeholder="Falta de licença de táxi: 30.000"></textarea></label>
+  <label class="wide">Observações<input name="notes"></label>
+  <div class="wide k" id="lprev"></div>
+  <button class="btn">Lançar semana</button>
+ </form>`},
+manut(){const rows=S.maint.slice().sort((a,b)=>b.date.localeCompare(a.date));return `<h2>Lançar manutenção</h2>
+ <form class="lf" onsubmit="addMaint(event)">
+  <label>Viatura<select name="vid">${vopts()}</select></label>
+  <label>Data da manutenção<input type="date" name="date" value="${today()}" required></label>
+  <label>Quilometragem (opcional)<input type="number" name="km"></label>
+  <label>Valor total gasto (Kz)<input type="number" name="total" placeholder="preenche sozinho se listar os materiais"></label>
+  <label class="wide">Materiais e serviços (uma linha por item: nome: valor)<textarea name="mat" rows="5" placeholder="Óleo: 61.600&#10;Filtro de ar: 6.000&#10;Mão de obra: 10.000"></textarea></label>
+  <label class="wide">Observações<input name="notes" placeholder="ex.: Realizada com sucesso"></label>
+  <label class="wide">Comprovativos (fotos ou PDF)<input type="file" name="files" accept="image/*,application/pdf" multiple></label>
+  <div class="wide k" id="mprev"></div>
+  <button class="btn">Guardar manutenção</button>
+ </form>
+ <h2 style="margin-top:1.5rem">Histórico de manutenções e materiais</h2>
+ <div class="flt"><label>Carro<select id="mcar" onchange="mfilter()"><option value="">Todos</option>${S.vehicles.map(v=>`<option value="${v.id}">${esc(v.name)}</option>`).join('')}</select></label><label>De<input type="date" id="mfrom" onchange="mfilter()"></label><label>Até<input type="date" id="mto" onchange="mfilter()"></label><label>Buscar material<input type="search" id="mq" placeholder="ex.: óleo, filtro, calços" oninput="mfilter()"></label></div>
+ <div id="mlist">${mlist(rows,'')}</div>`},semanas(){return `<h2>Registar relatório semanal</h2>
+ <div class="k" style="margin-bottom:.5rem">Para lançar a semana com materiais e outras despesas de uma vez, use a aba "Lançar semana".</div>
+ <form onsubmit="add('weeks',event)"><label>Viatura<select name="vid">${vopts()}</select></label><label>Data<input type="date" name="date" value="${today()}" onchange="this.form.label.value=weekLabel(this.value)"></label><label>Semana (automática)<input name="label" value="${weekLabel(today())}" readonly style="opacity:.8"></label><label>Valor transferido (Kz)<input type="number" name="transferred" required></label><label>Descontado (Kz)<input type="number" name="deducted" value="0"></label><label>Observações<input name="notes"></label><button class="btn">Adicionar</button></form>
+ <div class="card"><table><tr><th>Data</th><th>Viatura</th><th>Semana</th><th class="n">Transferido</th><th class="n">Descontado</th><th class="n">Total da semana</th><th class="w">Obs.</th><th></th></tr>
+ ${S.weeks.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(x=>`<tr><td>${x.date}</td><td>${esc(vn(x.vid))}</td><td>${esc(x.label)}</td><td class="n">${fmt(x.transferred)}</td><td class="n">${fmt(x.deducted)}</td><td class="n ${x.transferred+(x.deducted||0)<S.settings.weeklyTarget?'warn':'ok'}">${fmt(x.transferred+(+x.deducted||0))}</td><td class="w">${esc(x.notes)}</td><td><button class="x" onclick="del('weeks','${x.id}')">✕</button></td></tr>`).join('')}</table></div>`},
+despesas(){const cats=['Manutenção','Combustível','Multa','Licença','Seguro','IVM','Outro'];return `<h2>Registar despesa</h2>
+ <form onsubmit="add('expenses',event)"><label>Viatura<select name="vid">${vopts()}</select></label><label>Data<input type="date" name="date" value="${today()}"></label><label>Categoria<select name="cat">${cats.map(c=>`<option>${c}</option>`).join('')}</select></label><label>Descrição<input name="desc" required></label><label>Valor (Kz)<input type="number" name="amount" required></label><button class="btn">Adicionar</button></form>
+ <div class="card"><table><tr><th>Data</th><th>Viatura</th><th>Categoria</th><th class="w">Descrição</th><th class="n">Valor</th><th></th></tr>
+ ${S.expenses.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(x=>`<tr><td>${x.date}</td><td>${esc(vn(x.vid))}</td><td><span class="tag ${x.cat=='Multa'?'bad':''}">${esc(x.cat)}</span></td><td class="w">${esc(x.desc)}</td><td class="n">${fmt(x.amount)}</td><td><button class="x" onclick="del('expenses','${x.id}')">✕</button></td></tr>`).join('')}</table></div>`},
+docs(){return `<h2>Documentos e obrigações</h2>
+ <form onsubmit="add('docs',event)"><label>Viatura<select name="vid">${vopts()}</select></label><label>Tipo<input name="type" placeholder="IVM, seguro, inspeção…" required></label><label>Vencimento<input type="date" name="due"></label><label>Notas<input name="notes"></label><label style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" name="paid" style="width:auto"> Pago</label><button class="btn">Adicionar</button></form>
+ <div class="card"><table><tr><th>Viatura</th><th>Tipo</th><th>Vencimento</th><th>Estado</th><th class="w">Notas</th><th></th></tr>
+ ${S.docs.map(d=>`<tr><td>${esc(vn(d.vid))}</td><td>${esc(d.type)}</td><td>${d.due||'—'}</td><td><button class="tag ${d.paid?'ok':(d.due&&d.due<today()?'bad':'warn')}" style="border:0;cursor:pointer" onclick="toggle('${d.id}')">${d.paid?'em dia':'pendente'}</button></td><td class="w">${esc(d.notes)}</td><td><button class="x" onclick="del('docs','${d.id}')">✕</button></td></tr>`).join('')}</table></div>`},
+veiculos(){return `<h2>Viaturas</h2>
+ <form onsubmit="add('vehicles',event)"><label>Nome<input name="name" required></label><label>Matrícula<input name="plate"></label><label>Motorista<input name="driver"></label><label>Notas<input name="notes"></label><button class="btn">Adicionar</button></form>
+ <div class="card"><table><tr><th>Nome</th><th>Matrícula</th><th>Motorista</th><th class="w">Notas</th><th></th></tr>
+ ${S.vehicles.map(v=>`<tr><td>${esc(v.name)}</td><td>${esc(v.plate)||'—'}</td><td>${esc(v.driver)||'—'}</td><td class="w">${esc(v.notes)}</td><td><button class="x" onclick="del('vehicles','${v.id}')">✕</button></td></tr>`).join('')}</table></div>`},
+avisos(){return `<h2>Comunicados</h2>
+ <form onsubmit="add('notices',event)"><label>Data<input type="date" name="date" value="${today()}"></label><label style="grid-column:span 2">Texto<input name="text" required></label><button class="btn">Adicionar</button></form>
+ <div class="card">${S.notices.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(n=>`<div style="padding:8px 0;border-bottom:1px solid var(--line)"><span class="k">${n.date}</span> — ${esc(n.text)} <button class="x" onclick="del('notices','${n.id}')">✕</button></div>`).join('')}</div>`}
+};
+function setT(e){e.preventDefault();new FormData(e.target).forEach((v,k)=>S.settings[k]=+v||0);save();render()}
+
+const mkey=d=>d.slice(0,7);
+const mname=k=>{const[y,m]=k.split('-');return ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'][+m-1]+' '+y};
+function allMonths(){const set=new Set();S.weeks.forEach(x=>set.add(mkey(x.date)));S.expenses.forEach(x=>set.add(mkey(x.date)));return [...set].sort().reverse()}
+function monthStats(k){const T=S.settings,nV=S.vehicles.length;
+ const w=S.weeks.filter(x=>mkey(x.date)==k),e=S.expenses.filter(x=>mkey(x.date)==k);
+ const deliv=w.reduce((a,x)=>a+x.transferred+(+x.deducted||0),0),maint=e.filter(x=>x.cat=='Manutenção').reduce((a,x)=>a+x.amount,0),other=e.filter(x=>x.cat!='Manutenção').reduce((a,x)=>a+x.amount,0);
+ return{w,e,deliv,maint,other,profit:deliv-maint-other,target:T.monthlyTarget*nV,profTarget:(T.monthlyTarget-T.maintBudget)*nV,maintBudget:T.maintBudget*nV}}
+function openCard(kind,keep){
+ const T=S.settings,ms=allMonths();let title='',sub='',body='';
+ if(kind=='entregue'){title='Entregue pelos motoristas';sub='Por semana, com Carro 01 e Carro 02 lado a lado';
+  const F=window.EF=window.EF||{vid:'',from:'',to:''};
+  const vo=S.vehicles.map(v=>`<option value="${v.id}" ${F.vid==v.id?'selected':''}>${esc(v.name)}</option>`).join('');
+  const fl=`<div class="flt"><label>Carro<select onchange="EF.vid=this.value;openCard('entregue',1)"><option value="">Todos</option>${vo}</select></label><label>De<input type="date" value="${F.from}" onchange="EF.from=this.value;openCard('entregue',1)"></label><label>Até<input type="date" value="${F.to}" onchange="EF.to=this.value;openCard('entregue',1)"></label>${(F.vid||F.from||F.to)?'<button class="btn g" onclick="EF.vid=EF.from=EF.to=\'\';openCard(\'entregue\',1)">Limpar</button>':''}</div>`;
+  const ok=x=>(!F.vid||x.vid==F.vid)&&(!F.from||x.date>=F.from)&&(!F.to||x.date<=F.to);
+  const all=S.weeks.filter(ok);const tot=all.reduce((a,x)=>a+x.transferred+(+x.deducted||0),0);
+  const dm=d=>d.slice(8)+'/'+d.slice(5,7);
+  const vorder=S.vehicles.map(v=>v.id);
+  const byM={};all.forEach(x=>{(byM[mkey(x.date)]=byM[mkey(x.date)]||[]).push(x)});
+  body=fl+`<div class="sum"><div class="tile"><div class="k">Total entregue</div><div class="v" style="font-size:1.125rem">${fmt(tot)}</div></div><div class="tile"><div class="k">Semanas lançadas</div><div class="v" style="font-size:1.125rem">${all.length}</div></div></div>`+
+  (Object.keys(byM).sort().reverse().map(k=>{const ws=byM[k];const mt=ws.reduce((a,x)=>a+x.transferred+(+x.deducted||0),0);
+   const g={};ws.forEach(x=>{(g[weekRange(x.date)[0]]=g[weekRange(x.date)[0]]||[]).push(x)});
+   const rows=Object.keys(g).sort().reverse().map(w=>{const it=g[w].slice().sort((a,b)=>vorder.indexOf(a.vid)-vorder.indexOf(b.vid)||a.date.localeCompare(b.date));const wt=it.reduce((a,x)=>a+x.transferred+(+x.deducted||0),0);
+    return `<tr class="wk"><td colspan="3">Semana ${dm(w)} a ${dm(weekRange(w)[1])}</td><td class="n">${fmt(wt)}</td></tr>`+it.map(x=>`<tr><td>${esc(vn(x.vid))}</td><td>${esc(x.label||x.date)}</td><td class="w">${x.deducted>0?fmt(x.transferred)+' transf. + '+fmt(x.deducted)+' desc.':'transferido'}${x.notes?' · '+esc(x.notes):''}</td><td class="n">${fmt(x.transferred+(+x.deducted||0))}</td></tr>`).join('')}).join('');
+   return `<div class="mh"><span>${mname(k)}</span><span>${fmt(mt)}</span></div><table><tr><th>Carro</th><th>Semana</th><th class="w">Detalhe</th><th class="n">Total</th></tr>${rows}</table>`}).join('')||'<div class="empty">Nada neste filtro.</div>')}
+ else if(kind=='lucro'){title='Lucro';sub='Valor bruto entregue, despesas e lucro, mês a mês e semana a semana';
+  const monS=d=>weekRange(d)[0];
+  const dm=d=>d.slice(8)+'/'+d.slice(5,7);
+  body=ms.map(k=>{const m=monthStats(k);const wk={};
+   const put=(d,vid,f,val)=>{const key=monS(d);wk[key]=wk[key]||{b:0,x:0,v:{}};wk[key].v[vid]=wk[key].v[vid]||{b:0,x:0};wk[key][f]+=val;wk[key].v[vid][f]+=val};
+   m.w.forEach(x=>put(x.date,x.vid,'b',x.transferred+(+x.deducted||0)));m.e.forEach(x=>put(x.date,x.vid,'x',x.amount));
+   const rows=Object.keys(wk).sort().reverse().map(w=>{const ed=weekRange(w)[1];const o=wk[w];
+    return `<tr><td>${dm(w)} a ${dm(ed)}</td><td class="n">${fmt(o.b)}</td><td class="n">${fmt(o.x)}</td><td class="n ${o.b-o.x<(T.monthlyTarget-T.maintBudget)/4*S.vehicles.length?'warn':'ok'}">${fmt(o.b-o.x)}</td></tr>`+Object.keys(o.v).map(vid=>`<tr class="sub"><td>↳ ${esc(vn(vid))}</td><td class="n">${fmt(o.v[vid].b)}</td><td class="n">${fmt(o.v[vid].x)}</td><td class="n">${fmt(o.v[vid].b-o.v[vid].x)}</td></tr>`).join('')}).join('');
+   return `<div class="mh"><span>${mname(k)}</span><span>bruto ${fmt(m.deliv)} · lucro <b class="${m.profit<m.profTarget?'warn':'ok'}">${fmt(m.profit)}</b> <span class="k">/ meta ${fmt(m.profTarget)}</span></span></div><table><tr><th>Semana</th><th class="n">Bruto</th><th class="n">Despesas</th><th class="n">Lucro</th></tr>${rows||'<tr><td class="empty" colspan="4">Sem semanas.</td></tr>'}</table>`}).join('')}
+ else if(kind=='manutencao'||kind=='outras'){const man=kind=='manutencao';title=man?'Manutenção':'Outras despesas';sub=man?'Compras e serviços de manutenção por mês':'Multas, licenças, seguro e outras despesas por mês';
+  body=ms.map(k=>{const m=monthStats(k);const list=m.e.filter(x=>man?x.cat=='Manutenção':x.cat!='Manutenção');if(!list.length)return'';const tot=list.reduce((a,x)=>a+x.amount,0);
+   return `<div class="mh"><span>${mname(k)}</span><span>${fmt(tot)}${man?` <span class="k">/ ${fmt(m.maintBudget)}</span>`:''}</span></div>`+list.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(x=>`<div class="it"><div class="l">${esc(x.desc)}<small>${x.date} · ${esc(vn(x.vid))}${man?'':' · '+esc(x.cat)}</small></div><div class="r">${fmt(x.amount)}</div></div>`).join('')}).join('')}
+ else if(kind=='docs'){title='Documentos e obrigações';sub='Pendentes primeiro; clique no estado para alternar';
+  body=S.docs.slice().sort((a,b)=>a.paid-b.paid).map(d=>`<div class="it"><div class="l">${esc(vn(d.vid))} · ${esc(d.type)}<small>${d.due?'vence '+d.due+' · ':''}${esc(d.notes)}</small></div><div class="r"><button class="tag ${d.paid?'ok':(d.due&&d.due<today()?'bad':'warn')}" style="border:0;cursor:pointer" onclick="toggle('${d.id}');openCard('docs')">${d.paid?'em dia':'pendente'}</button></div></div>`).join('')}
+ const sc=document.querySelector('.panel')?.scrollTop||0;closeCard();
+ const o=document.createElement('div');o.className='ov';o.id='ov';o.onclick=e=>{if(e.target==o)closeCard()};
+ o.innerHTML=`<div class="panel"><div class="ph"><h2>${title}</h2><button class="btn g" onclick="closeCard()">Fechar</button></div><div class="sub">${sub}</div>${body||'<div class="empty">Sem registos.</div>'}</div>`;
+ if(keep)o.style.animation='none';document.body.appendChild(o);if(keep){const pn=o.querySelector('.panel');pn.style.animation='none';pn.scrollTop=sc}}
+
+let V={id:null,from:'',to:'',q:''};
+function vset(k,val){V[k]=val;openVeh(V.id,true)}
+function vweek(val){if(!val){V.from=V.to='';}else{const[a,b]=val.split('|');V.from=a;V.to=b}openVeh(V.id,true)}
+const MES=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+function weekLabel(d){if(!d)return'';const e=new Date(weekRange(d)[1]+'T00:00');return Math.ceil(e.getDate()/7)+'ª sem '+MES[e.getMonth()]}
+const lIso=x=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');
+function weekRange(d){const x=new Date(d+'T00:00');const g=(x.getDay()+6)%7;const m=new Date(x);m.setDate(x.getDate()-g);const e=new Date(m);e.setDate(m.getDate()+6);return[lIso(m),lIso(e)]}
+function openVeh(id,keep){
+ if(!keep)V={id,from:'',to:'',q:''};
+ const v=S.vehicles.find(x=>x.id==id);if(!v)return;const T=S.settings;
+ const inR=d=>(!V.from||d>=V.from)&&(!V.to||d<=V.to);
+ const q=V.q.trim().toLowerCase();
+ const W=S.weeks.filter(x=>x.vid==id&&inR(x.date)),E=S.expenses.filter(x=>x.vid==id&&inR(x.date)),D=S.docs.filter(x=>x.vid==id);
+ const allW=S.weeks.filter(x=>x.vid==id);
+ const wopts=[...new Set(allW.map(x=>weekRange(x.date).join('|')))].sort().reverse();
+ const M=S.maint.filter(x=>x.vid==id&&inR(x.date)).filter(m=>!q||(m.notes||'').toLowerCase().includes(q)||m.items.some(i=>i[0].toLowerCase().includes(q))).sort((a,b)=>b.date.localeCompare(a.date));
+ const ks=[...new Set([...W.map(x=>mkey(x.date)),...E.map(x=>mkey(x.date))])].sort().reverse();
+ const st=k=>{const w=W.filter(x=>mkey(x.date)==k),e=E.filter(x=>mkey(x.date)==k);const d=w.reduce((a,x)=>a+x.transferred+(+x.deducted||0),0),m=e.filter(x=>x.cat=='Manutenção').reduce((a,x)=>a+x.amount,0),o=e.filter(x=>x.cat!='Manutenção').reduce((a,x)=>a+x.amount,0);return{d,m,o,l:d-m-o}};
+ const tot=ks.reduce((a,k)=>{const x=st(k);a.d+=x.d;a.m+=x.m;a.o+=x.o;a.l+=x.l;return a},{d:0,m:0,o:0,l:0});
+ const tile=(k,val,c)=>`<div class="tile"><div class="k">${k}</div><div class="v ${c||''}" style="font-size:1.125rem">${val}</div></div>`;
+ const fl=`<div class="flt"><label>De<input type="date" value="${V.from}" onchange="vset('from',this.value)"></label><label>Até<input type="date" value="${V.to}" onchange="vset('to',this.value)"></label><label>Semana<select onchange="vweek(this.value)"><option value="">Todas</option>${wopts.map(w=>{const[a,b]=w.split('|');return `<option value="${w}" ${V.from==a&&V.to==b?'selected':''}>${a.slice(8)}/${a.slice(5,7)} a ${b.slice(8)}/${b.slice(5,7)}</option>`}).join('')}</select></label><label>Buscar material/manutenção<input type="search" value="${esc(V.q)}" placeholder="ex.: óleo, filtro, calços" onchange="vset('q',this.value)"></label>${(V.from||V.to||V.q)?'<button class="btn g" onclick="V.from=V.to=V.q=\'\';openVeh(V.id,true)">Limpar</button>':''}</div>`;
+ let body=fl+`<div class="sum">${tile('Total entregue',fmt(tot.d))}${tile('Lucro',fmt(tot.l),tot.l<0?'bad':'ok')}${tile('Manutenção',fmt(tot.m),'warn')}${tile('Outras despesas',fmt(tot.o),'bad')}</div>`;
+ body+='<div class="mh"><span>Mês a mês</span><span></span></div><table><tr><th>Mês</th><th class="n">Entregue</th><th class="n">Manut.</th><th class="n">Outras</th><th class="n">Lucro</th></tr>'+(ks.map(k=>{const x=st(k);return `<tr><td>${mname(k)}</td><td class="n">${fmt(x.d)}</td><td class="n">${fmt(x.m)}</td><td class="n">${fmt(x.o)}</td><td class="n ${x.l<T.monthlyTarget-T.maintBudget?'warn':'ok'}">${fmt(x.l)}</td></tr>`}).join('')||'<tr><td class="empty" colspan="5">Nada neste período.</td></tr>')+'</table>';
+ const mtot=M.reduce((a,m)=>a+m.items.reduce((b,i)=>b+i[1],0),0);
+ body+=`<div class="mh"><span>Manutenções e materiais comprados</span><span>${fmt(mtot)}</span></div>`+(M.map(m=>{const t=m.items.reduce((b,i)=>b+i[1],0);return `<div class="mt"><div class="it"><div class="l"><b>${m.date}</b>${m.km?` · ${Number(m.km).toLocaleString('pt-PT')} km`:''}<small>${esc(m.notes||'')}</small></div><div class="r"><b>${t?fmt(t):'—'}</b></div></div>${m.items.map(i=>`<div class="mi"><span>${esc(i[0])}</span><span>${fmt(i[1])}</span></div>`).join('')}</div>`}).join('')||'<div class="empty">Nenhuma manutenção encontrada.</div>');
+ body+='<div class="mh"><span>Entregas semanais</span><span></span></div>'+(W.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(x=>`<div class="it"><div class="l">${esc(x.label)}<small>${x.date}${x.notes?' · '+esc(x.notes):''}</small></div><div class="r">${fmt(x.transferred+(+x.deducted||0))}<small class="k" style="display:block">${x.deducted>0?fmt(x.transferred)+' transf. + '+fmt(x.deducted)+' desc.':'transferido'}</small></div></div>`).join('')||'<div class="empty">Sem entregas neste período.</div>');
+ body+='<div class="mh"><span>Despesas</span><span></span></div>'+(E.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(x=>`<div class="it"><div class="l">${esc(x.desc)}<small>${x.date} · ${esc(x.cat)}</small></div><div class="r">${fmt(x.amount)}</div></div>`).join('')||'<div class="empty">Sem despesas neste período.</div>');
+ body+='<div class="mh"><span>Documentos</span><span></span></div>'+(D.map(d=>`<div class="it"><div class="l">${esc(d.type)}<small>${d.due?'vence '+d.due+' · ':''}${esc(d.notes)}</small></div><div class="r"><span class="tag ${d.paid?'ok':(d.due&&d.due<today()?'bad':'warn')}">${d.paid?'em dia':'pendente'}</span></div></div>`).join('')||'<div class="empty">Sem documentos.</div>');
+ const scroll=document.querySelector('.panel')?.scrollTop||0;
+ closeCard();
+ const o=document.createElement('div');o.className='ov';o.id='ov';o.onclick=e=>{if(e.target==o)closeCard()};
+ o.innerHTML=`<div class="panel"><div class="ph"><h2>${esc(v.name)} <span class="k">${esc(v.plate)}</span></h2><button class="btn g" onclick="closeCard()">Fechar</button></div><div class="sub">Histórico completo da viatura</div>${body}</div>`;
+ if(keep)o.style.animation='none';
+ document.body.appendChild(o);if(keep){const pn=o.querySelector('.panel');pn.style.animation='none';pn.scrollTop=scroll}}
+function closeCard(){const o=document.getElementById('ov');if(o)o.remove()}
+document.addEventListener('keydown',e=>{if(e.key=='Escape')closeCard()});
+
+function num(t){t=String(t).replace(/kz/ig,'').replace(/\s/g,'');if(/,\d{1,2}$/.test(t))t=t.replace(/\./g,'').replace(',','.');else t=t.replace(/[.,]/g,'');return +t||0}
+function parseLines(txt){return String(txt||'').split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const m=l.match(/^(.*?)[:=\-–]\s*([\d.,\s]+(?:kz)?)$/i);return m?[m[1].trim(),num(m[2])]:null}).filter(x=>x&&x[1]>0)}
+
+function missingWeeks(vid){const ws=S.weeks.filter(x=>x.vid==vid);if(!ws.length)return[];
+ const have=new Set(ws.map(x=>weekRange(x.date)[0]));
+ let cur=ws.map(x=>weekRange(x.date)[0]).sort()[0];const from=S.settings.alertsFrom||'2026-12-14';if(cur<weekRange(from)[0])cur=weekRange(from)[0];const out=[];const t=today();
+ while(true){const e=weekRange(cur)[1];if(e>t)break;if(!have.has(cur))out.push([cur,e]);const n=new Date(cur+'T00:00');n.setDate(n.getDate()+7);cur=lIso(n)}
+ return out}
+function dm2(d){return d.slice(8)+'/'+d.slice(5,7)}
+function weekAlerts(){const a=[];S.vehicles.forEach(v=>missingWeeks(v.id).forEach(w=>a.push({vid:v.id,from:w[0],to:w[1]})));return a.sort((x,y)=>y.from.localeCompare(x.from))}
+function goLancar(vid,date){tab='lancar';render();const f=document.querySelector('form.lf');if(f){f.vid.value=vid;f.date.value=date;f.label.value=weekLabel(date);lcheck(f)}}
+function lcheck(f){const el=document.getElementById('lprev');if(!el)return;const vid=f.vid.value,d=f.date.value;if(!d){el.innerHTML='';return}
+ const cur=weekRange(d)[0];const miss=missingWeeks(vid).filter(w=>w[0]<cur);const dup=S.weeks.some(x=>x.vid==vid&&weekRange(x.date)[0]==cur);let h='';
+ if(weekRange(d)[1]>today())h+=`<div class="warnbox">Esta semana ainda não fechou (termina a ${dm2(weekRange(d)[1])}).</div>`;
+ if(dup)h+=`<div class="warnbox">Já existe um lançamento desta viatura nesta semana (${dm2(cur)} a ${dm2(weekRange(d)[1])}).</div>`;
+ if(miss.length)h+=`<div class="warnbox bad">Atenção: ${miss.length==1?'a semana':'as semanas'} ${miss.map(w=>dm2(w[0])+' a '+dm2(w[1])).join(', ')} de ${esc(vn(vid))} ainda ${miss.length==1?'não foi lançada':'não foram lançadas'}. ${miss.slice(0,1).map(w=>`<button type="button" class="btn g" onclick="goLancar('${vid}','${w[1]}')">Lançar ${dm2(w[0])} a ${dm2(w[1])} primeiro</button>`).join('')}</div>`;
+ el.innerHTML=h}
+function lancar(e){e.preventDefault();const f=Object.fromEntries(new FormData(e.target));
+ const mat=parseLines(f.mat),oth=parseLines(f.oth);
+ const matT=mat.reduce((a,i)=>a+i[1],0),othT=oth.reduce((a,i)=>a+i[1],0);
+ const tr=+f.transferred||0,ded=matT+othT;
+ S.weeks.unshift({id:uid(),vid:f.vid,date:f.date,label:weekLabel(f.date),transferred:tr,deducted:ded,notes:f.notes||''});
+ if(mat.length){const eid0=uid();S.maint.unshift({id:uid(),vid:f.vid,date:f.date,km:f.km||'',items:mat,notes:f.notes||'',eid:eid0});S.expenses.unshift({id:eid0,vid:f.vid,date:f.date,cat:'Manutenção',desc:mat.map(i=>i[0]).join(', '),amount:matT})}
+ else if(f.km){S.maint.unshift({id:uid(),vid:f.vid,date:f.date,km:f.km,items:[],notes:f.notes||''})}
+ oth.forEach(i=>S.expenses.unshift({id:uid(),vid:f.vid,date:f.date,cat:f.cat,desc:i[0],amount:i[1]}));
+ save();const pend2=missingWeeks(f.vid);tab='semanas';render();
+ const m=document.createElement('div');m.className='toast';m.textContent='Semana lançada: '+fmt(tr+ded)+' no total ('+fmt(tr)+' transferidos + '+fmt(ded)+' descontados)';document.body.appendChild(m);setTimeout(()=>m.remove(),pend2.length?9000:4500);if(pend2.length){m.textContent+=' · Falta lançar: '+pend2.map(w=>dm2(w[0])+' a '+dm2(w[1])).join(', ')}}
+function mlist(rows,q){q=(q||'').trim().toLowerCase();rows=rows.filter(m=>!q||(m.notes||'').toLowerCase().includes(q)||m.items.some(i=>i[0].toLowerCase().includes(q)));
+ const tot=rows.reduce((a,m)=>a+(m.total||m.items.reduce((b,i)=>b+i[1],0)),0);
+ return `<div class="mh"><span>${rows.length} manutenções</span><span>${fmt(tot)}</span></div>`+(rows.map(m=>{const t=m.total||m.items.reduce((b,i)=>b+i[1],0);return `<div class="card" style="margin-bottom:.5rem"><div class="it" style="border:0"><div class="l"><b>${m.date}</b> · ${esc(vn(m.vid))}${m.km?` · ${Number(m.km).toLocaleString('pt-PT')} km`:''}<small>${esc(m.notes||'')}</small></div><div class="r"><b>${t?fmt(t):'—'}</b> <button class="x" onclick="delMaint('${m.id}')">✕</button></div></div>${m.items.map(i=>`<div class="mi"><span>${esc(i[0])}</span><span>${fmt(i[1])}</span></div>`).join('')}${(m.files&&m.files.length)?`<div class="mi" style="gap:.5rem;flex-wrap:wrap;justify-content:flex-start">📎 ${m.files.map((f,i)=>`<a href="#" style="color:var(--ac)" onclick="openFile('${m.id}',${i});return false">${esc(f.name)}</a>`).join(' · ')}</div>`:''}</div>`}).join('')||'<div class="empty">Nada encontrado.</div>')}
+function mfilter(){const c=document.getElementById('mcar').value,f=document.getElementById('mfrom').value,t=document.getElementById('mto').value,q=document.getElementById('mq').value;
+ const rows=S.maint.filter(m=>(!c||m.vid==c)&&(!f||m.date>=f)&&(!t||m.date<=t)).sort((a,b)=>b.date.localeCompare(a.date));document.getElementById('mlist').innerHTML=mlist(rows,q)}
+function readFile(f){return new Promise(res=>{const r=new FileReader();r.onload=()=>{const d=r.result;if(!f.type.startsWith('image/'))return res({name:f.name,type:f.type,data:d});
+  const im=new Image();im.onload=()=>{const k=Math.min(1,1400/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);res({name:f.name,type:'image/jpeg',data:c.toDataURL('image/jpeg',.7)})};im.onerror=()=>res({name:f.name,type:f.type,data:d});im.src=d};r.readAsDataURL(f)})}
+async function addMaint(e){e.preventDefault();const form=e.target;const f=Object.fromEntries(new FormData(form));
+ const items=parseLines(f.mat);const sum=items.reduce((a,i)=>a+i[1],0);const total=sum||(+f.total||0);
+ if(!total&&!items.length&&!form.files.files.length&&!f.km){alert('Indique o valor, os materiais, a quilometragem ou um comprovativo.');return}
+ const files=[];let big=0;for(const fl of form.files.files){if(fl.size>4e6){big++;continue}files.push(await readFile(fl))}
+ const eid=total?uid():'';
+ const m={id:uid(),vid:f.vid,date:f.date,km:f.km||'',items,total:items.length?0:total,notes:f.notes||'',files,eid};
+ S.maint.unshift(m);if(total)S.expenses.unshift({id:eid,vid:f.vid,date:f.date,cat:'Manutenção',desc:items.length?items.map(i=>i[0]).join(', '):(f.notes||'Manutenção'),amount:total});
+ try{save()}catch(err){S.maint.shift();if(total)S.expenses.shift();alert('Não coube no armazenamento do navegador. Anexe menos ou menores comprovativos.');return}
+ render();const t=document.createElement('div');t.className='toast';t.textContent='Manutenção guardada: '+fmt(total)+(files.length?' · '+files.length+' comprovativo(s)':'')+(big?' · '+big+' ficheiro(s) acima de 4 MB não anexado(s)':'');document.body.appendChild(t);setTimeout(()=>t.remove(),5000)}
+function delMaint(id){if(!confirm('Remover esta manutenção e o gasto ligado a ela?'))return;const m=S.maint.find(x=>x.id==id);S.maint=S.maint.filter(x=>x.id!=id);if(m&&m.eid)S.expenses=S.expenses.filter(x=>x.id!=m.eid);save();render()}
+function openFile(id,i){const f=S.maint.find(x=>x.id==id).files[i];const [h,b]=f.data.split(',');const bin=atob(b);const u=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)u[k]=bin.charCodeAt(k);window.open(URL.createObjectURL(new Blob([u],{type:f.type})),'_blank')}
+function toggle(id){const d=S.docs.find(x=>x.id==id);d.paid=!d.paid;save();render()}
+function exportJSON(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:'application/json'}));a.download='frota-easy-trip-'+today()+'.json';a.click()}
+function importJSON(e){const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{S=JSON.parse(t);save();render()}catch{alert('Ficheiro inválido')}})}
+render();
+</script>
+</body>
+</html>
