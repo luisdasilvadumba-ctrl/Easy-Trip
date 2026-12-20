@@ -375,12 +375,17 @@ function openCard(kind,keep){
  else if(kind=='lucro'){title='Lucro';sub='Valor bruto entregue, despesas e lucro, mês a mês e semana a semana';
   const monS=d=>weekRange(d)[0];
   const dm=d=>d.slice(8)+'/'+d.slice(5,7);
-  body=ms.map(k=>{const m=monthStats(k);const wk={};
-   const put=(d,vid,f,val)=>{const key=monS(d);wk[key]=wk[key]||{b:0,x:0,v:{}};wk[key].v[vid]=wk[key].v[vid]||{b:0,x:0};wk[key][f]+=val;wk[key].v[vid][f]+=val};
+  const vord=S.vehicles.map(v=>v.id);const dv=vid=>{const v=S.vehicles.find(x=>x.id==vid)||{};return esc(v.name||'?')+(v.driver?` <span class="k">· ${esc(v.driver)}</span>`:'')};
+  const lc=(b,x)=>`<td class="n ${b-x<0?'bad':''}">${fmt(b-x)}</td>`;
+  body=ms.map(k=>{const m=monthStats(k);const wk={},cv={};
+   const put=(d,vid,f,val)=>{const key=monS(d);wk[key]=wk[key]||{b:0,x:0,v:{}};wk[key].v[vid]=wk[key].v[vid]||{b:0,x:0};wk[key][f]+=val;wk[key].v[vid][f]+=val;cv[vid]=cv[vid]||{b:0,x:0};cv[vid][f]+=val};
    m.w.forEach(x=>put(x.date,x.vid,'b',x.transferred+(+x.deducted||0)));m.e.forEach(x=>put(x.date,x.vid,'x',x.amount));
+   const cars=vord.filter(v=>cv[v]);
+   const byCar=`<div class="k" style="margin:.6rem 0 .25rem">Por carro neste mês</div><table><tr><th>Carro</th><th class="n">Bruto</th><th class="n">Despesas</th><th class="n">Lucro</th></tr>${cars.map(v=>`<tr><td>${dv(v)}</td><td class="n">${fmt(cv[v].b)}</td><td class="n">${fmt(cv[v].x)}</td>${lc(cv[v].b,cv[v].x)}</tr>`).join('')}<tr class="wk"><td>Total do mês</td><td class="n">${fmt(m.deliv)}</td><td class="n">${fmt(m.deliv-m.profit)}</td><td class="n">${fmt(m.profit)}</td></tr></table>`;
    const rows=Object.keys(wk).sort().reverse().map(w=>{const ed=weekRange(w)[1];const o=wk[w];
-    return `<tr><td>${dm(w)} a ${dm(ed)}</td><td class="n">${fmt(o.b)}</td><td class="n">${fmt(o.x)}</td><td class="n ${o.b-o.x<(T.monthlyTarget-T.maintBudget)/4*S.vehicles.length?'warn':'ok'}">${fmt(o.b-o.x)}</td></tr>`+Object.keys(o.v).map(vid=>`<tr class="sub"><td>↳ ${esc(vn(vid))}</td><td class="n">${fmt(o.v[vid].b)}</td><td class="n">${fmt(o.v[vid].x)}</td><td class="n">${fmt(o.v[vid].b-o.v[vid].x)}</td></tr>`).join('')}).join('');
-   return `<div class="mh"><span>${mname(k)}</span><span>bruto ${fmt(m.deliv)} · lucro <b class="${m.profit<m.profTarget?'warn':'ok'}">${fmt(m.profit)}</b> <span class="k">/ meta ${fmt(m.profTarget)}</span></span></div><table><tr><th>Semana</th><th class="n">Bruto</th><th class="n">Despesas</th><th class="n">Lucro</th></tr>${rows||'<tr><td class="empty" colspan="4">Sem semanas.</td></tr>'}</table>`}).join('')}
+    return `<tr class="wk"><td colspan="2">Semana ${dm(w)} a ${dm(ed)}</td><td class="n">${fmt(o.b)}</td><td class="n">${fmt(o.x)}</td><td class="n ${o.b-o.x<(T.monthlyTarget-T.maintBudget)/4*S.vehicles.length?'warn':'ok'}">${fmt(o.b-o.x)}</td></tr>`+vord.filter(v=>o.v[v]).map(v=>`<tr><td></td><td>${dv(v)}</td><td class="n">${fmt(o.v[v].b)}</td><td class="n">${fmt(o.v[v].x)}</td>${lc(o.v[v].b,o.v[v].x)}</tr>`).join('')}).join('');
+   const byWeek=`<div class="k" style="margin:.9rem 0 .25rem">Semana a semana</div><table><tr><th>Semana</th><th>Carro</th><th class="n">Bruto</th><th class="n">Despesas</th><th class="n">Lucro</th></tr>${rows||'<tr><td class="empty" colspan="5">Sem semanas.</td></tr>'}</table>`;
+   return `<div class="mh"><span>${mname(k)}</span><span>bruto ${fmt(m.deliv)} · lucro <b class="${m.profit<m.profTarget?'warn':'ok'}">${fmt(m.profit)}</b> <span class="k">/ meta ${fmt(m.profTarget)}</span></span></div>${byCar}${byWeek}`}).join('')}
  else if(kind=='manutencao'||kind=='outras'){const man=kind=='manutencao';title=man?'Manutenção':'Outras despesas';sub=man?'Compras e serviços de manutenção por mês':'Multas, licenças, seguro e outras despesas por mês';
   body=ms.map(k=>{const m=monthStats(k);const list=m.e.filter(x=>man?x.cat=='Manutenção':x.cat!='Manutenção');if(!list.length)return'';const tot=list.reduce((a,x)=>a+x.amount,0);
    return `<div class="mh"><span>${mname(k)}</span><span>${fmt(tot)}${man?` <span class="k">/ ${fmt(m.maintBudget)}</span>`:''}</span></div>`+list.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(x=>`<div class="it"><div class="l">${esc(x.desc)}<small>${x.date} · ${esc(vn(x.vid))}${man?'':' · '+esc(x.cat)}</small></div><div class="r">${fmt(x.amount)}</div></div>`).join('')}).join('')}
