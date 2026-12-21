@@ -233,7 +233,13 @@ const seed=()=>({
   {id:'n3',date:'2026-09-11',text:'Chuvas fortes: estacionar até a chuva parar e confirmar receção.'}]
 });
 /*EXTRA_START*/
-const EXTRA={weeks:[],expenses:[],maint:[]};
+const EXTRA={weeks:[
+  {id:'w08',vid:'v1',date:'2026-12-20',label:'3ª sem Dez',transferred:90000,deducted:35500,notes:'35.500 Kz usados na manutenção de 18/12.'},
+  {id:'w20',vid:'v2',date:'2026-12-20',label:'3ª sem Dez',transferred:125000,deducted:0,notes:'Transferido a 21/12.'}],
+ expenses:[
+  {id:'e07',vid:'v1',date:'2026-12-18',cat:'Manutenção',desc:'Filtros (ar, AC, óleo), óleo, serviço mecânico, anilha do bujão · 178.066 km',amount:35500}],
+ maint:[
+  {id:'m04',vid:'v1',date:'2026-12-18',km:'178066',items:[['Filtro de ar',6000],['Filtro de AC',5000],['Filtro de óleo',2000],['Óleo',10500],['Serviço mecânico',10000],['Anilha do parafuso do bujão',2000]],notes:'Realizada com sucesso',eid:'e07'}]};
 /*EXTRA_END*/
 const MAINT_SEED=[
  {id:'m01',vid:'v1',date:'2026-10-27',km:'',items:[['Óleo',10750],['Filtro de ar',8500],['Filtro de óleo',3000],['Porca',950],['Perno',1000],['Calços',23200],['Mão de obra',15000]],notes:'Compras de materiais para a manutenção'},
